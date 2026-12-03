@@ -11,3 +11,9 @@
 3. Запустите приложение командой `./mvnw spring-boot:run` и откройте [главную страницу](http://localhost:8080/).
 
 Для остановки приложения нажмите Ctrl+C. Команда `docker compose stop` останавливает PostgreSQL и сохраняет данные.
+
+## Миграции БД
+
+При запуске Liquibase применяет SQL-миграции из `src/main/resources/db/changelog/migrations` в порядке включения
+в `db.changelog-master.xml`.
+Для каждого изменения схемы добавляйте новый changeset. После миграций Hibernate проверяет схему в режиме `validate`.
