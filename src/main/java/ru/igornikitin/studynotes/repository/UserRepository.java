@@ -2,7 +2,11 @@ package ru.igornikitin.studynotes.repository;
 
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import ru.igornikitin.studynotes.domain.user.User;
 
@@ -12,6 +16,13 @@ public interface UserRepository extends CrudRepository<User, Long> {
     /** Находит учётную запись по логину для входа в приложение. */
     Optional<User> findByLogin(String login);
 
-    /** Проверяет, занят ли логин при регистрации. */
-    boolean existsByLogin(String login);
+    /** Вставляет учётную запись. Возвращает 1 при создании и 0, если логин уже занят. */
+    @Transactional
+    @Modifying
+    @NativeQuery("""
+            INSERT INTO users (login, password_hash)
+            VALUES (:login, :passwordHash)
+            ON CONFLICT (login) DO NOTHING
+            """)
+    int insertIfLoginAvailable(@Param("login") String login, @Param("passwordHash") String passwordHash);
 }
