@@ -1,0 +1,46 @@
+package ru.igornikitin.studynotes.domain.user;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+
+/** Учётная запись владельца заметок и учебных карточек. */
+@Entity
+@Table(name = "users")
+@Getter
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 50)
+    private String login;
+
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
+    /** Конструктор для загрузки записи через JPA. */
+    protected User() {
+    }
+
+    /** Создаёт учётную запись с логином и заранее вычисленным BCrypt-хешем пароля. */
+    public static User register(String login, String passwordHash) {
+        return new User(login, passwordHash);
+    }
+
+    private User(String login, String passwordHash) {
+        if (login == null || login.isBlank()) {
+            throw new IllegalArgumentException("Укажите логин");
+        }
+        if (passwordHash == null || passwordHash.isBlank()) {
+            throw new IllegalArgumentException("Укажите хеш пароля");
+        }
+        this.login = login;
+        this.passwordHash = passwordHash;
+    }
+}
