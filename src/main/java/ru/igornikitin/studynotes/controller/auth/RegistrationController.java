@@ -21,6 +21,12 @@ public class RegistrationController {
 
     private final RegistrationService registrationService;
 
+    /** Передаёт форме ограничение BCrypt на размер пароля в UTF-8. */
+    @ModelAttribute("maxPasswordBytes")
+    public int maxPasswordBytes() {
+        return RegistrationForm.BCRYPT_MAX_PASSWORD_BYTES;
+    }
+
     /** Открывает пустую форму или подтверждение после успешной регистрации. */
     @GetMapping("/registration")
     public String showForm(Model model) {

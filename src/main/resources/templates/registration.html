@@ -26,11 +26,29 @@
             <div>
                 <label for="password" th:text="#{registration.password}">Пароль</label>
                 <input type="password" id="password" name="password" autocomplete="new-password" required
-                       th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby=${#fields.hasErrors('password') ? 'password-error' : null}">
+                       th:data-max-bytes="${maxPasswordBytes}"
+                       th:data-too-long="#{registration.password.tooLong(${maxPasswordBytes})}"
+                       th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby=${#fields.hasErrors('password') ? 'password-hint password-error' : 'password-hint'}">
+                <small id="password-hint" th:text="#{registration.password.hint(${maxPasswordBytes})}"></small>
                 <p id="password-error" class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
             </div>
             <button type="submit" th:text="#{registration.submit}">Зарегистрироваться</button>
         </form>
+        <script>
+            const passwordInput = document.getElementById('password');
+            const maxPasswordBytes = Number(passwordInput.dataset.maxBytes);
+            const encoder = new TextEncoder();
+
+            passwordInput.addEventListener('input', () => passwordInput.setCustomValidity(''));
+            passwordInput.form.addEventListener('submit', (event) => {
+                const tooLong = encoder.encode(passwordInput.value).length > maxPasswordBytes;
+                passwordInput.setCustomValidity(tooLong ? passwordInput.dataset.tooLong : '');
+                if (tooLong) {
+                    event.preventDefault();
+                    passwordInput.reportValidity();
+                }
+            });
+        </script>
     </section>
 </main>
 </body>
