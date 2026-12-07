@@ -10,6 +10,7 @@
 <main>
     <section th:if="${registered == true}">
         <h1 th:text="#{registration.success}">Учётная запись создана</h1>
+        <a th:href="@{/login}" th:text="#{auth.signIn}">Войти</a>
         <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
     </section>
     <section th:unless="${registered == true}">

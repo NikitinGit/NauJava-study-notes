@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NauJava — Учебные заметки</title>
+    <link rel="stylesheet" th:href="@{/home.css}">
+</head>
+<body>
+    <main>
+        <h1>Учебные заметки</h1>
+        <th:block th:if="${login == null}">
+            <a th:href="@{/login}" th:text="#{auth.signIn}">Войти</a>
+            <a th:href="@{/registration}" th:text="#{registration.submit}">Зарегистрироваться</a>
+        </th:block>
+        <th:block th:if="${login != null}">
+            <span th:text="#{auth.signedInAs(${login})}"></span>
+            <form method="post" th:action="@{/logout}">
+                <button type="submit" th:text="#{auth.signOut}">Выйти</button>
+            </form>
+        </th:block>
+    </main>
+</body>
+</html>
