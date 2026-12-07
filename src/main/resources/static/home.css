@@ -1,0 +1,26 @@
+body {
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 1rem;
+    display: grid;
+    place-items: center;
+    font-family: Inter, system-ui, sans-serif;
+    color: #202f34;
+}
+
+main {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    text-align: center;
+}
+
+h1 {
+    margin: 0;
+}
+
+a {
+    color: #235b49;
+}

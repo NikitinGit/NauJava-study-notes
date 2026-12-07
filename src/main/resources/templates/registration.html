@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{registration.title}">Регистрация</title>
+    <link rel="stylesheet" th:href="@{/registration.css}">
+</head>
+<body>
+<main>
+    <section th:if="${registered == true}">
+        <h1 th:text="#{registration.success}">Учётная запись создана</h1>
+        <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
+    </section>
+    <section th:unless="${registered == true}">
+        <a th:href="@{/}" th:text="#{registration.home}">Учебные заметки</a>
+        <h1 th:text="#{registration.title}">Регистрация</h1>
+        <form method="post" th:action="@{/registration}" th:object="${form}" novalidate>
+            <div>
+                <label for="login" th:text="#{registration.login}">Логин</label>
+                <input type="text" th:field="*{login}" autocomplete="username" required
+                       th:attr="aria-invalid=${#fields.hasErrors('login')},aria-describedby=${#fields.hasErrors('login') ? 'login-error' : null}">
+                <p id="login-error" class="error" th:if="${#fields.hasErrors('login')}" th:errors="*{login}"></p>
+            </div>
+            <div>
+                <label for="password" th:text="#{registration.password}">Пароль</label>
+                <input type="password" id="password" name="password" autocomplete="new-password" required
+                       th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby=${#fields.hasErrors('password') ? 'password-error' : null}">
+                <p id="password-error" class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            </div>
+            <button type="submit" th:text="#{registration.submit}">Зарегистрироваться</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>
