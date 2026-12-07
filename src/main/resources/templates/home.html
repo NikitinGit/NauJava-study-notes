@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NauJava — Учебные заметки</title>
+    <title th:text="'NauJava — ' + #{registration.home}">NauJava — Учебные заметки</title>
     <link rel="stylesheet" th:href="@{/home.css}">
 </head>
 <body>
     <main>
-        <h1>Учебные заметки</h1>
+        <h1 th:text="#{registration.home}">Учебные заметки</h1>
         <th:block th:if="${login == null}">
             <a th:href="@{/login}" th:text="#{auth.signIn}">Войти</a>
             <a th:href="@{/registration}" th:text="#{registration.submit}">Зарегистрироваться</a>
