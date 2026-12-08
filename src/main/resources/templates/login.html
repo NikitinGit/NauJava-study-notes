@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{login.title}">Вход</title>
+    <link rel="stylesheet" th:href="@{/registration.css}">
+</head>
+<body>
+<main>
+    <a th:href="@{/}" th:text="#{registration.home}">Учебные заметки</a>
+    <h1 th:text="#{login.title}">Вход</h1>
+    <p class="error" role="alert" th:if="${param.error != null}" th:text="#{login.invalidCredentials}"></p>
+    <p role="status" th:if="${param.logout != null}" th:text="#{login.signedOut}"></p>
+    <form method="post" th:action="@{/login}">
+        <div>
+            <label for="username" th:text="#{registration.login}">Логин</label>
+            <input type="text" id="username" name="username" autocomplete="username" required>
+        </div>
+        <div>
+            <label for="password" th:text="#{registration.password}">Пароль</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" th:text="#{auth.signIn}">Войти</button>
+    </form>
+    <p><a th:href="@{/registration}" th:text="#{registration.submit}">Зарегистрироваться</a></p>
+</main>
+</body>
+</html>
