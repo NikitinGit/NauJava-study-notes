@@ -19,6 +19,9 @@ import ru.igornikitin.studynotes.service.auth.RegistrationService;
 @RequiredArgsConstructor
 public class RegistrationController {
 
+    /** Имя шаблона формы регистрации. */
+    private static final String REGISTRATION_VIEW = "registration";
+
     private final RegistrationService registrationService;
 
     /** Передаёт форме ограничение BCrypt на размер пароля в UTF-8. */
@@ -31,7 +34,7 @@ public class RegistrationController {
     @GetMapping("/registration")
     public String showForm(Model model) {
         model.addAttribute("form", new RegistrationForm());
-        return "registration";
+        return REGISTRATION_VIEW;
     }
 
     /** Регистрирует пользователя или возвращает форму с ошибками у соответствующих полей. */
@@ -45,14 +48,14 @@ public class RegistrationController {
 
         // Возвращаем форму, чтобы показать ошибки рядом с соответствующими полями.
         if (errors.hasErrors()) {
-            return "registration";
+            return REGISTRATION_VIEW;
         }
 
         try {
             registrationService.register(form.getLogin(), form.getPassword());
         } catch (LoginAlreadyTakenException ex) {
             errors.rejectValue("login", "registration.login.taken");
-            return "registration";
+            return REGISTRATION_VIEW;
         }
 
         redirectAttributes.addFlashAttribute("registered", true);
