@@ -43,6 +43,7 @@ public class RegistrationController {
                     new Object[]{RegistrationForm.BCRYPT_MAX_PASSWORD_BYTES}, null);
         }
 
+        // Возвращаем форму, чтобы показать ошибки рядом с соответствующими полями.
         if (errors.hasErrors()) {
             return "registration";
         }
