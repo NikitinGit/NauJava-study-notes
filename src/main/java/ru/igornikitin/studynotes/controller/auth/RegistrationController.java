@@ -42,15 +42,18 @@ public class RegistrationController {
             errors.rejectValue("password", "registration.password.tooLong",
                     new Object[]{RegistrationForm.BCRYPT_MAX_PASSWORD_BYTES}, null);
         }
+
         if (errors.hasErrors()) {
             return "registration";
         }
+
         try {
             registrationService.register(form.getLogin(), form.getPassword());
         } catch (LoginAlreadyTakenException ex) {
             errors.rejectValue("login", "registration.login.taken");
             return "registration";
         }
+
         redirectAttributes.addFlashAttribute("registered", true);
         return "redirect:/registration";
     }

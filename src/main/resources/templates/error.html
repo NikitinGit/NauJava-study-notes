@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{error.title(${status})}">Ошибка</title>
+    <link rel="stylesheet" th:href="@{/home.css}">
+</head>
+<body>
+<main>
+    <h1 th:text="#{error.title(${status})}">Ошибка</h1>
+    <div th:switch="${status}">
+        <p th:case="400" th:text="#{error.badRequest}"></p>
+        <p th:case="403" th:text="#{error.forbidden}"></p>
+        <p th:case="404" th:text="#{error.notFound}"></p>
+        <p th:case="405" th:text="#{error.methodNotAllowed}"></p>
+        <p th:case="409" th:text="#{error.conflict}"></p>
+        <p th:case="503" th:text="#{error.unavailable}"></p>
+        <p th:case="*" th:text="#{error.generic}"></p>
+    </div>
+    <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
+</main>
+</body>
+</html>
