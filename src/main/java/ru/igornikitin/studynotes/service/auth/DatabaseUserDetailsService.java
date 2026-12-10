@@ -1,10 +1,7 @@
 package ru.igornikitin.studynotes.service.auth;
 
-import java.util.List;
-
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NullMarked;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -25,6 +22,6 @@ public class DatabaseUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String login) {
         var account = userRepository.findByLogin(login)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return new User(account.getLogin(), account.getPasswordHash(), List.of());
+        return new StudyNotesUserDetails(account.getId(), account.getLogin(), account.getPasswordHash());
     }
 }

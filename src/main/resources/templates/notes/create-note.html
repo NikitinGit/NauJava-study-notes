@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{note.new}">Новая заметка</title>
+    <link rel="stylesheet" th:href="@{/registration.css}">
+</head>
+<body>
+<main>
+    <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
+    <h1 th:text="#{note.new}">Новая заметка</h1>
+    <form method="post" th:action="@{/notes}" th:object="${form}" novalidate>
+        <div>
+            <label for="title" th:text="#{note.title}">Заголовок</label>
+            <input type="text" th:field="*{title}" required
+                   th:attr="aria-invalid=${#fields.hasErrors('title')},aria-describedby=${#fields.hasErrors('title') ? 'title-error' : null}">
+            <p id="title-error" class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+        </div>
+        <div>
+            <label for="content" th:text="#{note.content}">Текст (необязательно)</label>
+            <textarea th:field="*{content}" rows="8"></textarea>
+        </div>
+        <button type="submit" th:text="#{note.save}">Сохранить</button>
+    </form>
+</main>
+</body>
+</html>

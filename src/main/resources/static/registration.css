@@ -38,7 +38,7 @@ label {
     font-weight: 600;
 }
 
-input, button {
+input, textarea, button {
     box-sizing: border-box;
     width: 100%;
     padding: 0.7rem;
@@ -46,8 +46,12 @@ input, button {
     border-radius: 0.375rem;
 }
 
-input {
+input, textarea {
     border: 1px solid #87968f;
+}
+
+textarea {
+    resize: vertical;
 }
 
 input[aria-invalid="true"] {

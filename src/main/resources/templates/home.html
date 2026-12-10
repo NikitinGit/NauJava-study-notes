@@ -15,6 +15,8 @@
         </th:block>
         <th:block th:if="${login != null}">
             <span th:text="#{auth.signedInAs(${login})}"></span>
+            <p role="status" th:if="${noteCreated == true}" th:text="#{note.created}"></p>
+            <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
             <form method="post" th:action="@{/logout}">
                 <button type="submit" th:text="#{auth.signOut}">Выйти</button>
             </form>
