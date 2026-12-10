@@ -70,3 +70,39 @@ button {
     font-weight: 600;
     cursor: pointer;
 }
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-inline-end: 3rem;
+}
+
+.password-field input::-ms-reveal {
+    display: none;
+}
+
+.password-visibility {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-end: 1px;
+    width: 2.75rem;
+    padding: 0;
+    color: #53645e;
+    background: transparent;
+}
+
+.password-visibility:not([hidden]) {
+    display: grid;
+    place-items: center;
+}
+
+.password-visibility:focus-visible {
+    outline: 2px solid #235b49;
+    outline-offset: -3px;
+}
+
+.password-field input[type="password"] + .password-visibility .eye-slash {
+    display: none;
+}

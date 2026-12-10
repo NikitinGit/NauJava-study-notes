@@ -25,10 +25,14 @@
             </div>
             <div>
                 <label for="password" th:text="#{registration.password}">Пароль</label>
-                <input type="password" id="password" name="password" autocomplete="new-password" required
-                       th:data-max-bytes="${maxPasswordBytes}"
-                       th:data-too-long="#{registration.password.tooLong(${maxPasswordBytes})}"
-                       th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby=${#fields.hasErrors('password') ? 'password-hint password-error' : 'password-hint'}">
+                <div class="password-field">
+                    <input type="password" id="password" name="password" autocomplete="new-password"
+                           spellcheck="false" autocapitalize="none" required
+                           th:data-max-bytes="${maxPasswordBytes}"
+                           th:data-too-long="#{registration.password.tooLong(${maxPasswordBytes})}"
+                           th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby=${#fields.hasErrors('password') ? 'password-hint password-error' : 'password-hint'}">
+                    <th:block th:replace="~{fragments/password-visibility :: toggle}"></th:block>
+                </div>
                 <small id="password-hint" th:text="#{registration.password.hint(${maxPasswordBytes})}"></small>
                 <p id="password-error" class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
             </div>

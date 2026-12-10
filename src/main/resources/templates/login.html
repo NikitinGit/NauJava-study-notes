@@ -19,7 +19,11 @@
         </div>
         <div>
             <label for="password" th:text="#{registration.password}">Пароль</label>
-            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <div class="password-field">
+                <input type="password" id="password" name="password" autocomplete="current-password"
+                       spellcheck="false" autocapitalize="none" required>
+                <th:block th:replace="~{fragments/password-visibility :: toggle}"></th:block>
+            </div>
         </div>
         <button type="submit" th:text="#{auth.signIn}">Войти</button>
     </form>
