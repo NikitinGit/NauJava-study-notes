@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import ru.igornikitin.studynotes.domain.user.User;
 import ru.igornikitin.studynotes.repository.UserRepository;
+import ru.igornikitin.studynotes.service.audit.CurrentAuditActor;
 
 /** Регистрирует учётные записи пользователей. */
 @Service
@@ -14,6 +15,7 @@ public class RegistrationService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CurrentAuditActor currentAuditActor;
 
     /** Сохраняет пользователя с BCrypt-хешем пароля. Занятый логин приводит к LoginAlreadyTakenException. */
     public void register(String login, String password) {
@@ -22,7 +24,8 @@ public class RegistrationService {
         }
 
         User user = User.register(login, passwordEncoder.encode(password));
-        if (userRepository.insertIfLoginAvailable(user.getLogin(), user.getPasswordHash()) == 0) {
+        String actor = currentAuditActor.getIdentifier();
+        if (userRepository.insertIfLoginAvailable(user.getLogin(), user.getPasswordHash(), actor) == 0) {
             throw new LoginAlreadyTakenException();
         }
     }

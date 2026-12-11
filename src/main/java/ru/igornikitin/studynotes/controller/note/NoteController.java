@@ -16,16 +16,26 @@ import ru.igornikitin.studynotes.dto.note.NoteForm;
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
 import ru.igornikitin.studynotes.service.note.NoteService;
 
-/** Обрабатывает форму создания личной заметки. */
+/** Показывает и создаёт личные заметки вошедшего пользователя. */
 @Controller
 @RequestMapping("/notes")
 @RequiredArgsConstructor
 public class NoteController {
 
+    /** Имя шаблона списка личных заметок. */
+    private static final String NOTE_LIST_VIEW = "notes/note-list";
+
     /** Имя шаблона формы создания заметки. */
     private static final String CREATE_NOTE_VIEW = "notes/create-note";
 
     private final NoteService noteService;
+
+    /** Показывает только заметки пользователя из текущей сессии. */
+    @GetMapping
+    public String listNotes(@AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
+        model.addAttribute("notes", noteService.findAllByOwnerId(currentUser.getUserId()));
+        return NOTE_LIST_VIEW;
+    }
 
     /** Показывает пустую форму новой заметки. */
     @GetMapping("/new")
@@ -44,6 +54,6 @@ public class NoteController {
         }
         noteService.create(currentUser.getUserId(), form.getTitle(), form.getContent());
         redirectAttributes.addFlashAttribute("noteCreated", true);
-        return "redirect:/";
+        return "redirect:/notes";
     }
 }

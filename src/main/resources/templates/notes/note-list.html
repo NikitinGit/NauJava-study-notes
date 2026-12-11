@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{note.list.title}">Мои заметки</title>
+    <link rel="stylesheet" th:href="@{/registration.css}">
+    <link rel="stylesheet" th:href="@{/note-list.css}">
+</head>
+<body>
+<main>
+    <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
+    <header>
+        <h1 id="notes-heading" th:text="#{note.list.title}">Мои заметки</h1>
+        <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
+    </header>
+    <p role="status" th:if="${noteCreated == true}" th:text="#{note.created}"></p>
+    <p th:if="${#lists.isEmpty(notes)}" th:text="#{note.list.empty}">У вас пока нет заметок.</p>
+    <table th:unless="${#lists.isEmpty(notes)}" aria-labelledby="notes-heading">
+        <thead>
+        <tr>
+            <th scope="col" th:text="#{note.title}">Заголовок</th>
+            <th scope="col" th:text="#{note.list.content}">Текст</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="note : ${notes}">
+            <th scope="row" th:text="${note.title}"></th>
+            <td th:text="${note.content}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

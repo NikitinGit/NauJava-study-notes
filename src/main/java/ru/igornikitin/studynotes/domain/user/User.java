@@ -8,11 +8,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 
+import ru.igornikitin.studynotes.domain.audit.AuditedEntity;
+
 /** Учётная запись владельца заметок и учебных карточек. */
 @Entity
 @Table(name = "users")
 @Getter
-public class User {
+public class User extends AuditedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

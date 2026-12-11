@@ -17,7 +17,7 @@ public interface UserRepository extends CrudRepository<User, Long> {
     Optional<User> findByLogin(String login);
 
     /**
-     * Создаёт учётную запись. Ограничение уникальности на {@code login} предотвращает
+     * Создаёт учётную запись вместе с данными аудита. Ограничение уникальности на {@code login} предотвращает
      * создание двух записей с одним логином даже при одновременной регистрации.
      *
      * @return 1, если запись создана, или 0, если логин уже занят
@@ -25,9 +25,10 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Transactional
     @Modifying
     @NativeQuery("""
-            INSERT INTO users (login, password_hash)
-            VALUES (:login, :passwordHash)
+            INSERT INTO users (login, password_hash, created_by, modified_by, created_at, modified_at)
+            VALUES (:login, :passwordHash, :actor, :actor, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             ON CONFLICT (login) DO NOTHING
             """)
-    int insertIfLoginAvailable(@Param("login") String login, @Param("passwordHash") String passwordHash);
+    int insertIfLoginAvailable(@Param("login") String login, @Param("passwordHash") String passwordHash,
+                               @Param("actor") String actor);
 }
