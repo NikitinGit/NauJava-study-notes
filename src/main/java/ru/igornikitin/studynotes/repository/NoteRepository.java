@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -21,14 +20,6 @@ public interface NoteRepository extends Repository<Note, Long> {
 
     /** Находит заметку указанного владельца. */
     Optional<Note> findByIdAndOwnerId(Long id, Long ownerId);
-
-    /** Читает ответ владельца и удерживает заметку от правок и удаления до записи попытки. */
-    @NativeQuery("""
-            SELECT content FROM notes
-            WHERE id = :noteId AND owner_id = :ownerId
-            FOR SHARE
-            """)
-    Optional<String> lockContentForReview(@Param("noteId") Long noteId, @Param("ownerId") Long ownerId);
 
     /** Выбирает заголовки и тексты заметок владельца для повторения. */
     @Query(value = """

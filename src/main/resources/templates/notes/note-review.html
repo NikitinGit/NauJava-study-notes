@@ -18,16 +18,15 @@
         <p th:text="#{note.list.empty}">У вас пока нет заметок.</p>
         <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
     </th:block>
-    <details class="review-card" th:each="note : ${notes}"
-             th:with="hasContent=${!note.content.isBlank()}">
+    <details class="review-card" th:each="note : ${notes}">
         <summary th:id="|note-${note.id}|" th:text="${note.title}"></summary>
         <div class="review-answer">
-            <p class="note-content" th:if="${hasContent}" th:text="${note.content}"></p>
+            <p class="note-content" th:text="${note.content}"></p>
             <p>
                 <a th:href="@{/notes/{noteId}/edit(noteId=${note.id})}" th:aria-label="#{note.edit.label(${note.title})}"
                    th:text="#{note.edit}">Редактировать</a>
             </p>
-            <form th:if="${hasContent}" method="post" th:action="@{/notes/review/{noteId}(noteId=${note.id})}">
+            <form method="post" th:action="@{/notes/review/{noteId}(noteId=${note.id})}">
                 <button type="submit" name="remembered" value="true"
                         th:text="#{note.review.remembered}">Вспомнил</button>
                 <button type="submit" name="remembered" value="false"

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
 
-/** Определяет автора операции для JPA и прямой SQL-вставки при регистрации. */
+/** Определяет автора записи для аудита JPA и прямых SQL-вставок. */
 @Component
 public class CurrentAuditActor implements AuditorAware<String> {
 

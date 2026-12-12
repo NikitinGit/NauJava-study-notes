@@ -3,6 +3,7 @@ package ru.igornikitin.studynotes.service.note;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.AuditorAware;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,18 +19,26 @@ public class NoteReviewService {
 
     private final NoteRepository noteRepository;
     private final NoteReviewRepository noteReviewRepository;
+    private final AuditorAware<String> auditActorProvider;
 
     /** Возвращает заметки владельца для режима «Вопрос — ответ». */
     public List<NoteReviewItemDto> findNotesForReview(Long ownerId) {
         return noteRepository.findNotesForReview(ownerId);
     }
 
-    /** Добавляет новую попытку, если в заметке владельца по-прежнему есть текст ответа. */
+    /** Записывает попытку повторения заметки её владельцем. */
     @Transactional
     public void record(Long noteId, Long ownerId, boolean remembered) {
-        String content = noteRepository.lockContentForReview(noteId, ownerId).orElseThrow(NoteNotFoundException::new);
-        if (!content.isBlank()) {
-            noteReviewRepository.save(NoteReview.record(noteId, remembered));
+        if (noteId == null) {
+            throw new NoteNotFoundException();
+        }
+        NoteReview review = NoteReview.record(noteId, remembered);
+        String actor = auditActorProvider.getCurrentAuditor()
+                .orElseThrow(() -> new IllegalStateException("Не удалось определить автора попытки повторения"));
+        int inserted = noteReviewRepository.insertForOwnedNote(review.getNoteId(), ownerId, review.isRemembered(),
+                review.getAnsweredAt(), actor);
+        if (inserted == 0) {
+            throw new NoteNotFoundException();
         }
     }
 }
