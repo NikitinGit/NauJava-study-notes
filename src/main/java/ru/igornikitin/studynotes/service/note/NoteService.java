@@ -50,6 +50,19 @@ public class NoteService {
         getOwnedNote(noteId, ownerId).edit(title, content);
     }
 
+    /** Возвращает заголовок личной заметки для страницы подтверждения. */
+    public String getTitleForDeletion(Long noteId, Long ownerId) {
+        return noteRepository.findTitleByIdAndOwnerId(noteId, ownerId).orElseThrow(NoteNotFoundException::new);
+    }
+
+    /** Удаляет заметку или сообщает, что у владельца нет записи с таким идентификатором. */
+    @Transactional
+    public void delete(Long noteId, Long ownerId) {
+        if (noteRepository.deleteByIdAndOwnerId(noteId, ownerId) == 0) {
+            throw new NoteNotFoundException();
+        }
+    }
+
     /** Возвращает заметку, доступную указанному владельцу. */
     private Note getOwnedNote(Long noteId, Long ownerId) {
         return noteRepository.findByIdAndOwnerId(noteId, ownerId).orElseThrow(NoteNotFoundException::new);

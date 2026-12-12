@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org"
+      th:with="confirmationQuestion=#{note.delete.question(${noteTitle})}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${confirmationQuestion}">Удалить заметку?</title>
+    <link rel="stylesheet" th:href="@{/registration.css}">
+</head>
+<body>
+<main class="note-deletion-confirmation">
+    <h1 th:text="${confirmationQuestion}">Удалить заметку?</h1>
+    <form method="post" th:action="@{/notes/{noteId}/delete(noteId=${noteId})}">
+        <a th:href="@{/notes}" th:text="#{note.delete.cancel}">Отмена</a>
+        <button type="submit" th:text="#{note.delete}">Удалить</button>
+    </form>
+</main>
+</body>
+</html>

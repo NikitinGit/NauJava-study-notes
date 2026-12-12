@@ -17,7 +17,7 @@ import ru.igornikitin.studynotes.dto.note.NoteForm;
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
 import ru.igornikitin.studynotes.service.note.NoteService;
 
-/** Показывает, создаёт и редактирует личные заметки вошедшего пользователя. */
+/** Управляет личными заметками вошедшего пользователя. */
 @Controller
 @RequestMapping("/notes")
 @RequiredArgsConstructor
@@ -29,7 +29,10 @@ public class NoteController {
     /** Общая форма создания и редактирования заметки. */
     private static final String NOTE_FORM_VIEW = "notes/note-form";
 
-    /** Возврат к списку после успешного сохранения заметки. */
+    /** Шаблон подтверждения удаления заметки. */
+    private static final String DELETE_NOTE_CONFIRMATION_VIEW = "notes/confirm-note-deletion";
+
+    /** Возврат к списку после сохранения или удаления заметки. */
     private static final String REDIRECT_TO_NOTE_LIST = "redirect:/notes";
 
     private final NoteService noteService;
@@ -83,6 +86,24 @@ public class NoteController {
         }
         noteService.update(noteId, ownerId, form.getTitle(), form.getContent());
         redirectAttributes.addFlashAttribute("noteUpdated", true);
+        return REDIRECT_TO_NOTE_LIST;
+    }
+
+    /** Показывает владельцу название заметки перед удалением. */
+    @GetMapping("/{noteId}/delete")
+    public String showDeleteConfirmation(@PathVariable Long noteId,
+                                         @AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
+        model.addAttribute("noteTitle", noteService.getTitleForDeletion(noteId, currentUser.getUserId()));
+        model.addAttribute("noteId", noteId);
+        return DELETE_NOTE_CONFIRMATION_VIEW;
+    }
+
+    /** Удаляет заметку текущего пользователя после подтверждения. */
+    @PostMapping("/{noteId}/delete")
+    public String delete(@PathVariable Long noteId, @AuthenticationPrincipal StudyNotesUserDetails currentUser,
+                         RedirectAttributes redirectAttributes) {
+        noteService.delete(noteId, currentUser.getUserId());
+        redirectAttributes.addFlashAttribute("noteDeleted", true);
         return REDIRECT_TO_NOTE_LIST;
     }
 }

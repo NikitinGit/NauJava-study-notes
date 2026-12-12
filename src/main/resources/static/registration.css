@@ -71,6 +71,14 @@ button {
     cursor: pointer;
 }
 
+.note-deletion-confirmation h1 {
+    overflow-wrap: anywhere;
+}
+
+.note-deletion-confirmation button {
+    background-color: #a22e20;
+}
+
 .password-field {
     position: relative;
 }

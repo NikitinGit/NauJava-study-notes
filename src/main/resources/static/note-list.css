@@ -2,6 +2,29 @@ main {
     max-width: 52rem;
 }
 
+main > [role="status"] {
+    position: fixed;
+    inset-inline-end: 1rem;
+    inset-block-end: 1rem;
+    z-index: 1;
+    box-sizing: border-box;
+    max-inline-size: calc(100% - 2rem);
+    margin: 0;
+    padding: 0.625rem 1rem;
+    border-radius: 0.375rem;
+    background: #235b49;
+    color: white;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    animation: hide-note-status 5s step-end forwards;
+}
+
+@keyframes hide-note-status {
+    to {
+        visibility: hidden;
+    }
+}
+
 header {
     display: flex;
     flex-wrap: wrap;
@@ -38,7 +61,8 @@ thead th:first-child {
     width: 35%;
 }
 
-.note-edit-link {
+.note-edit-link,
+.note-delete-link {
     display: block;
     width: fit-content;
     margin-block-start: 0.25rem;
