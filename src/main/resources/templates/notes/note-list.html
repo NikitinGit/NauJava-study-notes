@@ -12,7 +12,10 @@
     <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
     <header>
         <h1 id="notes-heading" th:text="#{note.list.title}">Мои заметки</h1>
-        <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
+        <nav class="note-list-actions">
+            <a th:href="@{/notes/review}" th:text="#{note.review.title}">Вопрос — ответ</a>
+            <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
+        </nav>
     </header>
     <p role="status" th:if="${noteCreated == true}" th:text="#{note.created}"></p>
     <p role="status" th:if="${noteUpdated == true}" th:text="#{note.updated}"></p>

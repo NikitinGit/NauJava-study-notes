@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{note.review.title}">Вопрос — ответ</title>
+    <link rel="stylesheet" th:href="@{/registration.css}">
+    <link rel="stylesheet" th:href="@{/note-list.css}">
+    <link rel="stylesheet" th:href="@{/note-review.css}">
+</head>
+<body>
+<main>
+    <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
+    <header>
+        <h1 th:text="#{note.review.title}">Вопрос — ответ</h1>
+    </header>
+    <th:block th:if="${#lists.isEmpty(notes)}">
+        <p th:text="#{note.list.empty}">У вас пока нет заметок.</p>
+        <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
+    </th:block>
+    <details class="review-card" th:each="note : ${notes}"
+             th:with="hasContent=${!note.content.isBlank()}">
+        <summary th:id="|note-${note.id}|" th:text="${note.title}"></summary>
+        <div class="review-answer">
+            <p class="note-content" th:if="${hasContent}" th:text="${note.content}"></p>
+            <p>
+                <a th:href="@{/notes/{noteId}/edit(noteId=${note.id})}" th:aria-label="#{note.edit.label(${note.title})}"
+                   th:text="#{note.edit}">Редактировать</a>
+            </p>
+            <form th:if="${hasContent}" method="post" th:action="@{/notes/review/{noteId}(noteId=${note.id})}">
+                <button type="submit" name="remembered" value="true"
+                        th:text="#{note.review.remembered}">Вспомнил</button>
+                <button type="submit" name="remembered" value="false"
+                        th:text="#{note.review.forgot}">Забыл</button>
+            </form>
+        </div>
+    </details>
+</main>
+</body>
+</html>
