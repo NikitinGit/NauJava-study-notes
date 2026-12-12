@@ -7,4 +7,5 @@
     <include file="db/changelog/migrations/2026_12_03_000001_create_users.sql"/>
     <include file="db/changelog/migrations/2026_12_10_000001_create_notes.sql"/>
     <include file="db/changelog/migrations/2026_12_10_000002_audit_users_and_notes.sql"/>
+    <include file="db/changelog/migrations/2026_12_12_000002_create_note_reviews.sql"/>
 </databaseChangeLog>
