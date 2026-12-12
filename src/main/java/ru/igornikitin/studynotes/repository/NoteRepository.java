@@ -17,6 +17,9 @@ public interface NoteRepository extends Repository<Note, Long> {
     /** Находит заметку указанного владельца. */
     Optional<Note> findByIdAndOwnerId(Long id, Long ownerId);
 
-    /** Выбирает заголовки и тексты заметок владельца в порядке убывания идентификатора. */
+    /** Проверяет, есть ли у владельца заметка с указанным идентификатором. */
+    boolean existsByIdAndOwnerId(Long id, Long ownerId);
+
+    /** Выбирает данные для списка заметок владельца в порядке убывания идентификатора. */
     List<NoteListItemDto> findAllByOwnerIdOrderByIdDesc(Long ownerId);
 }

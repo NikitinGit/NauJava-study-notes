@@ -1,16 +1,18 @@
 <!doctype html>
-<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org"
+      th:with="formTitle=${noteId == null} ? #{note.new} : #{note.edit.title}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="#{note.new}">Новая заметка</title>
+    <title th:text="${formTitle}">Новая заметка</title>
     <link rel="stylesheet" th:href="@{/registration.css}">
 </head>
 <body>
 <main>
     <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
-    <h1 th:text="#{note.new}">Новая заметка</h1>
-    <form method="post" th:action="@{/notes}" th:object="${form}" novalidate>
+    <h1 th:text="${formTitle}">Новая заметка</h1>
+    <form method="post" th:object="${form}" novalidate
+          th:action="${noteId == null} ? @{/notes} : @{/notes/{noteId}/edit(noteId=${noteId})}">
         <div>
             <label for="title" th:text="#{note.title}">Заголовок</label>
             <input type="text" th:field="*{title}" required

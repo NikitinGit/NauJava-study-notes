@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -16,7 +17,7 @@ import ru.igornikitin.studynotes.dto.note.NoteForm;
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
 import ru.igornikitin.studynotes.service.note.NoteService;
 
-/** Показывает и создаёт личные заметки вошедшего пользователя. */
+/** Показывает, создаёт и редактирует личные заметки вошедшего пользователя. */
 @Controller
 @RequestMapping("/notes")
 @RequiredArgsConstructor
@@ -25,8 +26,11 @@ public class NoteController {
     /** Имя шаблона списка личных заметок. */
     private static final String NOTE_LIST_VIEW = "notes/note-list";
 
-    /** Имя шаблона формы создания заметки. */
-    private static final String CREATE_NOTE_VIEW = "notes/create-note";
+    /** Общая форма создания и редактирования заметки. */
+    private static final String NOTE_FORM_VIEW = "notes/note-form";
+
+    /** Возврат к списку после успешного сохранения заметки. */
+    private static final String REDIRECT_TO_NOTE_LIST = "redirect:/notes";
 
     private final NoteService noteService;
 
@@ -41,7 +45,7 @@ public class NoteController {
     @GetMapping("/new")
     public String showForm(Model model) {
         model.addAttribute("form", new NoteForm());
-        return CREATE_NOTE_VIEW;
+        return NOTE_FORM_VIEW;
     }
 
     /** Сохраняет заметку от имени вошедшего пользователя или показывает ошибки формы. */
@@ -50,10 +54,35 @@ public class NoteController {
                          @AuthenticationPrincipal StudyNotesUserDetails currentUser,
                          RedirectAttributes redirectAttributes) {
         if (errors.hasErrors()) {
-            return CREATE_NOTE_VIEW;
+            return NOTE_FORM_VIEW;
         }
         noteService.create(currentUser.getUserId(), form.getTitle(), form.getContent());
         redirectAttributes.addFlashAttribute("noteCreated", true);
-        return "redirect:/notes";
+        return REDIRECT_TO_NOTE_LIST;
+    }
+
+    /** Открывает форму с заголовком и текстом заметки текущего пользователя. */
+    @GetMapping("/{noteId}/edit")
+    public String showEditForm(@PathVariable Long noteId, @AuthenticationPrincipal StudyNotesUserDetails currentUser,
+                               Model model) {
+        model.addAttribute("form", noteService.getEditForm(noteId, currentUser.getUserId()));
+        model.addAttribute("noteId", noteId);
+        return NOTE_FORM_VIEW;
+    }
+
+    /** Сохраняет правки владельца или возвращает форму с введёнными значениями и ошибками. */
+    @PostMapping("/{noteId}/edit")
+    public String update(@PathVariable Long noteId, @Valid @ModelAttribute("form") NoteForm form,
+                         BindingResult errors, @AuthenticationPrincipal StudyNotesUserDetails currentUser,
+                         Model model, RedirectAttributes redirectAttributes) {
+        Long ownerId = currentUser.getUserId();
+        if (errors.hasErrors()) {
+            noteService.requireOwnership(noteId, ownerId);
+            model.addAttribute("noteId", noteId);
+            return NOTE_FORM_VIEW;
+        }
+        noteService.update(noteId, ownerId, form.getTitle(), form.getContent());
+        redirectAttributes.addFlashAttribute("noteUpdated", true);
+        return REDIRECT_TO_NOTE_LIST;
     }
 }

@@ -15,6 +15,7 @@
         <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
     </header>
     <p role="status" th:if="${noteCreated == true}" th:text="#{note.created}"></p>
+    <p role="status" th:if="${noteUpdated == true}" th:text="#{note.updated}"></p>
     <p th:if="${#lists.isEmpty(notes)}" th:text="#{note.list.empty}">У вас пока нет заметок.</p>
     <table th:unless="${#lists.isEmpty(notes)}" aria-labelledby="notes-heading">
         <thead>
@@ -25,7 +26,11 @@
         </thead>
         <tbody>
         <tr th:each="note : ${notes}">
-            <th scope="row" th:text="${note.title}"></th>
+            <th scope="row">
+                <span th:text="${note.title}"></span>
+                <a class="note-edit-link" th:href="@{/notes/{noteId}/edit(noteId=${note.id})}"
+                   th:aria-label="#{note.edit.label(${note.title})}" th:text="#{note.edit}">Редактировать</a>
+            </th>
             <td th:text="${note.content}"></td>
         </tr>
         </tbody>

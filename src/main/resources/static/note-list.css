@@ -38,6 +38,13 @@ thead th:first-child {
     width: 35%;
 }
 
+.note-edit-link {
+    display: block;
+    width: fit-content;
+    margin-block-start: 0.25rem;
+    font-weight: 400;
+}
+
 td {
     white-space: pre-wrap;
 }

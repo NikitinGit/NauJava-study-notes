@@ -11,10 +11,18 @@ import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-/** Передаёт ошибки работы с БД на общую страницу ошибок Spring Boot. */
+import ru.igornikitin.studynotes.service.note.NoteNotFoundException;
+
+/** Передаёт ошибки запроса и работы с БД на общую страницу ошибок Spring Boot. */
 @Slf4j
 @ControllerAdvice
 public class ExceptionControllerAdvice {
+
+    /** Возвращает 404 для отсутствующей заметки и заметки другого владельца. */
+    @ExceptionHandler(NoteNotFoundException.class)
+    public void handleNoteNotFound(HttpServletResponse response) throws IOException {
+        response.sendError(HttpStatus.NOT_FOUND.value());
+    }
 
     /** Сообщает о конфликте, если операция нарушает ограничение целостности БД. */
     @ExceptionHandler(DataIntegrityViolationException.class)
