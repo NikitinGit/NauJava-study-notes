@@ -1,5 +1,6 @@
 package ru.igornikitin.studynotes.repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +18,20 @@ import ru.igornikitin.studynotes.dto.note.NoteReviewItemDto;
 /** Хранение личных заметок и чтение по идентификатору владельца. */
 public interface NoteRepository extends Repository<Note, Long> {
 
+    /** Заголовок и текст карточки для обоих режимов повторения. */
+    String REVIEW_ITEM_PROJECTION = """
+            SELECT NEW ru.igornikitin.studynotes.dto.note.NoteReviewItemDto(
+                note.id, note.title, note.content
+            )
+            """;
+
+    /** Для списка и счётчика действует правило Note.isDueForReview() на указанный момент. */
+    String DUE_NOTES_FILTER = """
+            FROM Note note
+            WHERE note.ownerId = :ownerId
+              AND (note.nextReviewAt IS NULL OR note.nextReviewAt <= :now)
+            """;
+
     /** Сохраняет новую или отредактированную заметку. */
     Note save(Note note);
 
@@ -27,16 +42,23 @@ public interface NoteRepository extends Repository<Note, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Note> findForReviewByIdAndOwnerId(Long id, Long ownerId);
 
-    /** Выбирает заголовки и тексты заметок владельца для повторения. */
-    @Query(value = """
-            SELECT NEW ru.igornikitin.studynotes.dto.note.NoteReviewItemDto(
-                note.id, note.title, note.content
-            )
+    /** Возвращает все заметки владельца для режима «Вопрос — ответ». */
+    @Query(REVIEW_ITEM_PROJECTION + """
             FROM Note note
             WHERE note.ownerId = :ownerId
             ORDER BY note.id DESC
             """)
     List<NoteReviewItemDto> findNotesForReview(@Param("ownerId") Long ownerId);
+
+    /** Сначала возвращает заметки с самым ранним сроком повторения, затем заметки без срока. */
+    @Query(REVIEW_ITEM_PROJECTION + DUE_NOTES_FILTER + """
+            ORDER BY note.nextReviewAt ASC NULLS LAST, note.id ASC
+            """)
+    List<NoteReviewItemDto> findNotesDueForReview(@Param("ownerId") Long ownerId, @Param("now") Instant now);
+
+    /** Считает доступные для повторения заметки владельца на указанный момент. */
+    @Query("SELECT COUNT(note) " + DUE_NOTES_FILTER)
+    long countNotesDueForReview(@Param("ownerId") Long ownerId, @Param("now") Instant now);
 
     /** Выбирает заголовок заметки владельца для подтверждения удаления. */
     @Query("SELECT note.title FROM Note note WHERE note.id = :noteId AND note.ownerId = :ownerId")
