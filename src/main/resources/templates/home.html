@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="'NauJava — ' + #{registration.home}">NauJava — Учебные заметки</title>
     <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="stylesheet" th:if="${login != null}" th:href="@{/review-count.css}">
 </head>
 <body>
     <main>
@@ -15,6 +16,7 @@
         </th:block>
         <th:block th:if="${login != null}">
             <span th:text="#{auth.signedInAs(${login})}"></span>
+            <th:block th:replace="~{fragments/review-count :: counter}"></th:block>
             <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
             <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
             <form method="post" th:action="@{/logout}">

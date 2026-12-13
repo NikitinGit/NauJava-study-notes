@@ -6,10 +6,14 @@
     <title th:text="#{note.list.title}">Мои заметки</title>
     <link rel="stylesheet" th:href="@{/registration.css}">
     <link rel="stylesheet" th:href="@{/note-list.css}">
+    <link rel="stylesheet" th:href="@{/review-count.css}">
 </head>
 <body>
 <main>
-    <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
+    <div class="note-navigation">
+        <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
+        <th:block th:replace="~{fragments/review-count :: counter}"></th:block>
+    </div>
     <header>
         <h1 id="notes-heading" th:text="#{note.list.title}">Мои заметки</h1>
         <nav class="note-list-actions">

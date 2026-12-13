@@ -27,6 +27,9 @@ public class ReviewCountSubscriptions implements HttpSessionListener, HttpSessio
     /** Имя события с числом доступных повторений. */
     private static final String REVIEW_COUNT_EVENT = "review-count";
 
+    /** Сигнал браузеру прекратить переподключения при завершении сессии. */
+    private static final String SESSION_ENDED_EVENT = "session-ended";
+
     /** Ограничивает время жизни потока, если сервер не заметил отключение браузера. */
     private static final Duration STREAM_TIMEOUT = Duration.ofMinutes(15);
 
@@ -91,7 +94,7 @@ public class ReviewCountSubscriptions implements HttpSessionListener, HttpSessio
     void closeSessionStreams(String sessionId) {
         for (Subscription subscription : subscriptions) {
             if (subscription.sessionId().equals(sessionId) && subscriptions.remove(subscription)) {
-                subscription.emitter().complete();
+                subscription.closeForSessionEnd();
             }
         }
     }
@@ -102,6 +105,16 @@ public class ReviewCountSubscriptions implements HttpSessionListener, HttpSessio
         /** Отправляет текущее число повторений в одну вкладку. */
         private void sendCount(long count) throws IOException {
             emitter.send(SseEmitter.event().name(REVIEW_COUNT_EVENT).data(count));
+        }
+
+        /** Отличает завершение сессии от временного обрыва связи для открытой вкладки. */
+        private void closeForSessionEnd() {
+            try {
+                emitter.send(SseEmitter.event().name(SESSION_ENDED_EVENT).data(""));
+                emitter.complete();
+            } catch (IOException | IllegalStateException exception) {
+                log.debug("Не удалось сообщить о завершении сессии пользователя {}", ownerId, exception);
+            }
         }
     }
 }

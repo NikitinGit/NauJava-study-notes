@@ -1,0 +1,20 @@
+.review-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+.review-count-value {
+    box-sizing: border-box;
+    min-inline-size: 1.875rem;
+    padding-inline: 0.5rem;
+    border-radius: 1rem;
+    background: #235b49;
+    color: white;
+    line-height: 1.875rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
