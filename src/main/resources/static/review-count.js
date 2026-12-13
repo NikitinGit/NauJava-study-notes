@@ -1,6 +1,11 @@
+import { setupReviewQueue } from './review-queue.js';
+
 const counter = document.querySelector('[data-review-count-stream]');
 const countValue = counter.querySelector('.review-count-value');
 const unavailableCount = countValue.textContent;
+const reviewQueue = document.getElementById(counter.getAttribute('aria-controls'));
+
+setupReviewQueue(counter, countValue, reviewQueue);
 
 /** Открывает поток при показе страницы, в том числе при возврате из кеша браузера. */
 function subscribeToReviewCount() {
@@ -19,7 +24,11 @@ function subscribeToReviewCount() {
     stream.addEventListener('error', () => {
         countValue.textContent = unavailableCount;
     });
-    stream.addEventListener('session-ended', closeStream);
+    stream.addEventListener('session-ended', () => {
+        closeStream();
+        reviewQueue.close();
+        counter.disabled = true;
+    });
     window.addEventListener('pagehide', closeStream, { once: true });
 }
 

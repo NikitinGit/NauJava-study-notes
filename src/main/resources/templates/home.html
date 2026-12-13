@@ -6,6 +6,7 @@
     <title th:text="'NauJava — ' + #{registration.home}">NauJava — Учебные заметки</title>
     <link rel="stylesheet" th:href="@{/home.css}">
     <link rel="stylesheet" th:if="${login != null}" th:href="@{/review-count.css}">
+    <link rel="stylesheet" th:if="${login != null}" th:href="@{/note-review.css}">
 </head>
 <body>
     <main>

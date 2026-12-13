@@ -1,6 +1,6 @@
 <th:block xmlns:th="http://www.thymeleaf.org" th:fragment="counter">
-    <span class="review-count" role="status" aria-atomic="true"
-          th:data-review-count-stream="@{/notes/review/count/stream}">
+    <button type="button" class="review-count" aria-haspopup="dialog" aria-controls="review-queue"
+            aria-live="polite" aria-atomic="true" th:data-review-count-stream="@{/notes/review/count/stream}">
         <span th:text="#{note.review.dueCount}">К повторению</span>
         <span class="review-count-bell">
             <svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24"
@@ -10,6 +10,24 @@
             </svg>
             <span class="review-count-value">—</span>
         </span>
-    </span>
+    </button>
+    <dialog id="review-queue" class="review-queue" aria-labelledby="review-queue-title" closedby="any"
+            th:data-cards-url="@{/notes/review/due}">
+        <div class="review-queue-heading">
+            <h2 id="review-queue-title" th:text="#{note.review.queue.title}">Карточки к повторению</h2>
+            <form method="dialog">
+                <button class="review-queue-close" autofocus th:aria-label="#{note.review.queue.close}">
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"
+                         stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M4 4l12 12M16 4 4 16"></path>
+                    </svg>
+                </button>
+            </form>
+        </div>
+        <p class="review-queue-message" role="status"
+           th:data-loading="#{note.review.queue.loading}" th:data-empty="#{note.review.queue.empty}"
+           th:data-load-error="#{note.review.queue.loadError}" th:data-save-error="#{note.review.queue.saveError}"></p>
+        <div class="review-queue-cards"></div>
+    </dialog>
     <script type="module" th:src="@{/review-count.js}"></script>
 </th:block>

@@ -1,9 +1,32 @@
-.review-count {
+.review-count,
+.review-queue-close {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.review-count {
     gap: 0.5rem;
     font-size: 0.9375rem;
     font-weight: 500;
+}
+
+.review-count:hover:not(:disabled) {
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+}
+
+.review-count:disabled {
+    cursor: default;
 }
 
 .review-count-bell {
@@ -26,4 +49,77 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
     font-weight: 700;
+}
+
+body:has(.review-queue[open]) {
+    overflow: hidden;
+}
+
+.review-queue {
+    box-sizing: border-box;
+    width: min(40rem, 100% - 2rem);
+    max-height: 85dvh;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid #d9dfda;
+    border-radius: 1rem;
+    background: white;
+    color: #202f34;
+    text-align: start;
+    box-shadow: 0 1.25rem 4rem #101d2333;
+}
+
+.review-queue[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.review-queue::backdrop {
+    background: rgb(15 26 31 / 55%);
+}
+
+.review-queue-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.review-queue-heading h2 {
+    margin: 0;
+    font-size: clamp(1.125rem, 5vw, 1.375rem);
+    text-wrap: balance;
+}
+
+.review-queue-close {
+    width: 2.5rem;
+}
+
+.review-queue-close:hover {
+    background: rgb(128 128 128 / 15%);
+}
+
+.review-queue-message {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.review-queue-message:empty,
+.review-queue-cards:not(:has(> .review-card)) {
+    display: none;
+}
+
+.review-queue-cards {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.25rem;
+    margin: -0.25rem;
+}
+
+.review-queue-cards .review-card:first-child {
+    margin-block-start: 0;
+}
+
+.review-queue-cards .review-card:last-child {
+    margin-block-end: 0;
 }

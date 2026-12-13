@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -34,6 +36,22 @@ public class NoteReviewController {
     public String showReview(@AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
         model.addAttribute("notes", noteReviewService.findNotesForReview(currentUser.getUserId()));
         return "notes/note-review";
+    }
+
+    /** Возвращает карточки текущего пользователя для окна «К повторению». */
+    @GetMapping("/due")
+    public String showReviewQueue(@AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
+        model.addAttribute("notes", noteReviewService.findNotesDueForReview(currentUser.getUserId()));
+        model.addAttribute("inQueue", true);
+        return "fragments/review-cards";
+    }
+
+    /** Принимает самооценку из очереди без перехода на страницу всех карточек. */
+    @PostMapping("/due/{noteId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void recordQueueResult(@PathVariable Long noteId, @RequestParam boolean remembered,
+                                  @AuthenticationPrincipal StudyNotesUserDetails currentUser) {
+        noteReviewService.record(noteId, currentUser.getUserId(), remembered);
     }
 
     /** Открывает поток уведомлений и сразу передаёт число доступных повторений текущего пользователя. */
