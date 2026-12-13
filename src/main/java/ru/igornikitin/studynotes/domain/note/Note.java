@@ -1,5 +1,8 @@
 package ru.igornikitin.studynotes.domain.note;
 
+import java.time.Instant;
+import java.util.Objects;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -7,12 +10,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
+import org.hibernate.annotations.DynamicUpdate;
 
 import ru.igornikitin.studynotes.domain.audit.AuditedEntity;
 
-/** Личная заметка пользователя. */
+/** Личная заметка. Динамическое обновление защищает срок повторения при параллельной правке текста. */
 @Entity
 @Table(name = "notes")
+@DynamicUpdate
 @Getter
 public class Note extends AuditedEntity {
 
@@ -28,6 +33,9 @@ public class Note extends AuditedEntity {
 
     @Column(nullable = false, columnDefinition = "text")
     private String content;
+
+    @Column(name = "next_review_at")
+    private Instant nextReviewAt;
 
     /** Конструктор для JPA. */
     protected Note() {
@@ -51,5 +59,10 @@ public class Note extends AuditedEntity {
         }
         this.title = title;
         this.content = content == null ? "" : content;
+    }
+
+    /** Назначает срок следующего повторения после ответа владельца. */
+    public void scheduleNextReview(Instant nextReviewAt) {
+        this.nextReviewAt = Objects.requireNonNull(nextReviewAt, "Укажите время следующего повторения");
     }
 }
