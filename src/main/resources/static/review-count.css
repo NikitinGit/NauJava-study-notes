@@ -6,15 +6,24 @@
     font-weight: 500;
 }
 
+.review-count-bell {
+    display: inline-flex;
+    align-items: flex-start;
+    padding-block-start: 0.25rem;
+}
+
 .review-count-value {
     box-sizing: border-box;
-    min-inline-size: 1.875rem;
-    padding-inline: 0.5rem;
-    border-radius: 1rem;
+    min-inline-size: 1.125rem;
+    margin-block-start: -0.25rem;
+    margin-inline-start: -0.5rem;
+    padding-inline: 0.25rem;
+    border-radius: 0.4rem;
     background: #235b49;
     color: white;
-    line-height: 1.875rem;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    font-weight: 700;
 }
