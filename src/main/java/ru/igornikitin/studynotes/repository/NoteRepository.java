@@ -3,6 +3,8 @@ package ru.igornikitin.studynotes.repository;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
@@ -20,6 +22,10 @@ public interface NoteRepository extends Repository<Note, Long> {
 
     /** Находит заметку указанного владельца. */
     Optional<Note> findByIdAndOwnerId(Long id, Long ownerId);
+
+    /** Блокирует заметку владельца на время записи ответа, чтобы параллельные расчёты учитывали друг друга. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Note> findForReviewByIdAndOwnerId(Long id, Long ownerId);
 
     /** Выбирает заголовки и тексты заметок владельца для повторения. */
     @Query(value = """
