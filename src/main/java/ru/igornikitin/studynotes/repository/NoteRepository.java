@@ -56,7 +56,7 @@ public interface NoteRepository extends Repository<Note, Long> {
             """)
     List<NoteReviewItemDto> findNotesDueForReview(@Param("ownerId") Long ownerId, @Param("now") Instant now);
 
-    /** Считает доступные для повторения заметки владельца на указанный момент. */
+    /** Возвращает число доступных для повторения заметок владельца без загрузки их содержимого. */
     @Query("SELECT COUNT(note) " + DUE_NOTES_FILTER)
     long countNotesDueForReview(@Param("ownerId") Long ownerId, @Param("now") Instant now);
 
