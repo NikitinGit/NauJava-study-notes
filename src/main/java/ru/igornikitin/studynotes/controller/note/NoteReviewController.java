@@ -2,9 +2,10 @@ package ru.igornikitin.studynotes.controller.note;
 
 import java.io.IOException;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -37,11 +38,20 @@ public class NoteReviewController {
 
     /** Открывает поток уведомлений и сразу передаёт число доступных повторений текущего пользователя. */
     @GetMapping(value = "/count/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter subscribeToReviewCount(@AuthenticationPrincipal StudyNotesUserDetails currentUser,
-                                            HttpSession session) throws IOException {
-        Long ownerId = currentUser.getUserId();
-        long count = noteReviewService.countNotesDueForReview(ownerId);
-        return reviewCountSubscriptions.subscribe(ownerId, session.getId(), count);
+    public ResponseEntity<SseEmitter> subscribeToReviewCount(@AuthenticationPrincipal StudyNotesUserDetails currentUser,
+                                                            HttpServletRequest request) throws IOException {
+        String sessionId = request.getRequestedSessionId();
+        if (sessionId == null) {
+            return ResponseEntity.noContent().build();
+        }
+
+        SseEmitter emitter = reviewCountSubscriptions.subscribe(currentUser.getUserId(), sessionId);
+        // Пока БД считала заметки, пользователь мог выйти или сменить аккаунт в другой вкладке.
+        if (!request.isRequestedSessionIdValid()) {
+            reviewCountSubscriptions.closeSessionStreams(sessionId);
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(emitter);
     }
 
     /** Записывает попытку и возвращает пользователя к оценённому вопросу. */
