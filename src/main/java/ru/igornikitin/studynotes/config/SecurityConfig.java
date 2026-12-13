@@ -1,11 +1,16 @@
 package ru.igornikitin.studynotes.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher;
 
 /** Настройки безопасности приложения. */
 @Configuration(proxyBeanMethods = false)
@@ -14,7 +19,13 @@ public class SecurityConfig {
     /** Разрешает гостям вход и регистрацию, остальные страницы требуют аутентификации. */
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        // При выходе из аккаунта Spring MVC завершает открытый поток уже после удаления сессии.
+        var reviewStreamCompletion = new AndRequestMatcher(
+                new DispatcherTypeRequestMatcher(DispatcherType.ASYNC),
+                PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/notes/review/count/stream"));
+
         http.authorizeHttpRequests(requests -> requests
+                        .requestMatchers(reviewStreamCompletion).permitAll()
                         .requestMatchers("/", "/index.html", "/registration", "/error",
                                 "/home.css", "/registration.css", "/password-visibility.js", "/favicon.ico").permitAll()
                         .anyRequest().authenticated())
