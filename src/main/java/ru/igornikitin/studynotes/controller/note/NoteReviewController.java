@@ -22,7 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
 import ru.igornikitin.studynotes.service.note.NoteReviewService;
 
-/** Показывает личные заметки в режиме «Вопрос — ответ» и принимает самооценку. */
+/** Управляет повторением личных заметок и показывает статистику ответов. */
 @Controller
 @RequestMapping("/notes/review")
 @RequiredArgsConstructor
@@ -36,6 +36,13 @@ public class NoteReviewController {
     public String showReview(@AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
         model.addAttribute("notes", noteReviewService.findNotesForReview(currentUser.getUserId()));
         return "notes/note-review";
+    }
+
+    /** Показывает статистику повторений пользователя из текущей сессии. */
+    @GetMapping("/statistics")
+    public String showStatistics(@AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
+        model.addAttribute("statistics", noteReviewService.getStatistics(currentUser.getUserId()));
+        return "notes/review-statistics";
     }
 
     /** Возвращает карточки текущего пользователя для окна «К повторению». */

@@ -1,0 +1,94 @@
+main {
+    --remembered: #235b49;
+    --forgotten: #cf8834;
+    max-width: 36rem;
+    font-variant-numeric: tabular-nums;
+}
+
+nav, dl > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+nav {
+    flex-wrap: wrap;
+}
+
+.review-summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2rem;
+}
+
+.success-rate {
+    display: grid;
+    place-content: center;
+    gap: 0.25rem;
+    text-align: center;
+    width: 12rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, white 85%, transparent 86%),
+                conic-gradient(var(--remembered) var(--success-rate), var(--forgotten) 0);
+    color: #52635b;
+    font-size: 0.875rem;
+}
+
+.success-rate.empty {
+    --forgotten: #e7ede9;
+}
+
+.success-rate strong {
+    color: var(--remembered);
+    font-size: 2rem;
+}
+
+dl, dd {
+    margin: 0;
+}
+
+dl > div {
+    padding: 0.875rem 0;
+}
+
+dl > div + div {
+    border-top: 1px solid #d9dfda;
+}
+
+dd {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.remembered::before, .forgotten::before {
+    content: "";
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-inline-end: 0.5rem;
+    border-radius: 50%;
+    background: var(--remembered);
+}
+
+.forgotten::before {
+    background: var(--forgotten);
+}
+
+p {
+    margin: 1.25rem 0 0;
+    line-height: 1.5;
+}
+
+@media (max-width: 34rem) {
+    .review-summary {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .success-rate {
+        justify-self: center;
+    }
+}

@@ -20,6 +20,7 @@
         <h1 id="notes-heading" th:text="#{note.list.title}">Мои заметки</h1>
         <nav class="note-list-actions">
             <a th:href="@{/notes/review}" th:text="#{note.review.title}">Вопрос — ответ</a>
+            <a th:href="@{/notes/review/statistics}" th:text="#{note.statistics.title}">Статистика</a>
             <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
         </nav>
     </header>

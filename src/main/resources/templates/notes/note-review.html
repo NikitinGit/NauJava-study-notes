@@ -17,6 +17,7 @@
     </div>
     <header>
         <h1 th:text="#{note.review.title}">Вопрос — ответ</h1>
+        <a th:href="@{/notes/review/statistics}" th:text="#{note.statistics.title}">Статистика</a>
     </header>
     <th:block th:if="${#lists.isEmpty(notes)}">
         <p th:text="#{note.list.empty}">У вас пока нет заметок.</p>

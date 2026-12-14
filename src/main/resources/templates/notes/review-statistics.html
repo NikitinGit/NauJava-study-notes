@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{note.statistics.heading}">Статистика повторений</title>
+    <link rel="stylesheet" th:href="@{/registration.css}">
+    <link rel="stylesheet" th:href="@{/review-statistics.css}">
+</head>
+<body>
+<main th:with="hasAnswers=${statistics.totalAnswers > 0}, successRate=${statistics.successRate()}">
+    <nav>
+        <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
+        <a th:href="@{/notes/review}" th:text="#{note.review.title}">Вопрос — ответ</a>
+    </nav>
+    <h1 th:text="#{note.statistics.heading}">Статистика повторений</h1>
+    <div class="review-summary">
+        <div class="success-rate" th:classappend="${!hasAnswers} ? 'empty'" th:style="|--success-rate: ${successRate}turn|">
+            <strong th:text="${hasAnswers} ? #{note.statistics.percent(${successRate})} : '—'">—</strong>
+            <span th:text="#{note.statistics.successRate}">Успешные ответы</span>
+        </div>
+        <dl>
+            <div>
+                <dt th:text="#{note.statistics.total}">Всего ответов</dt>
+                <dd th:text="${statistics.totalAnswers}">0</dd>
+            </div>
+            <div>
+                <dt class="remembered" th:text="#{note.review.remembered}">Вспомнил</dt>
+                <dd th:text="${statistics.rememberedAnswers}">0</dd>
+            </div>
+            <div>
+                <dt class="forgotten" th:text="#{note.review.forgot}">Забыл</dt>
+                <dd th:text="${statistics.forgottenAnswers()}">0</dd>
+            </div>
+        </dl>
+    </div>
+    <p th:unless="${hasAnswers}" th:text="#{note.statistics.empty}"></p>
+</main>
+</body>
+</html>

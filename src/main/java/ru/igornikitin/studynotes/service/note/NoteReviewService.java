@@ -11,6 +11,7 @@ import ru.igornikitin.studynotes.domain.note.Note;
 import ru.igornikitin.studynotes.domain.note.NoteReview;
 import ru.igornikitin.studynotes.dto.note.NoteReviewItemDto;
 import ru.igornikitin.studynotes.dto.note.ReviewResultDto;
+import ru.igornikitin.studynotes.dto.note.ReviewStatisticsDto;
 import ru.igornikitin.studynotes.repository.NoteRepository;
 import ru.igornikitin.studynotes.repository.NoteReviewRepository;
 
@@ -36,6 +37,11 @@ public class NoteReviewService {
     /** Возвращает число доступных для повторения заметок владельца без загрузки их содержимого. */
     public long countNotesDueForReview(Long ownerId) {
         return noteRepository.countNotesDueForReview(ownerId, Instant.now());
+    }
+
+    /** Возвращает статистику повторений владельца за всё время. */
+    public ReviewStatisticsDto getStatistics(Long ownerId) {
+        return noteReviewRepository.findStatisticsByOwnerId(ownerId);
     }
 
     /** Сохраняет ответ владельца и назначает следующий срок только для доступного повторения. */

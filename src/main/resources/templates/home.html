@@ -20,6 +20,7 @@
             <th:block th:replace="~{fragments/review-count :: counter}"></th:block>
             <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
             <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
+            <a th:href="@{/notes/review/statistics}" th:text="#{note.statistics.title}">Статистика</a>
             <form method="post" th:action="@{/logout}">
                 <button type="submit" th:text="#{auth.signOut}">Выйти</button>
             </form>
