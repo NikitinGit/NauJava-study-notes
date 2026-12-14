@@ -1,5 +1,7 @@
 package ru.igornikitin.studynotes.controller.note;
 
+import java.util.Set;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import ru.igornikitin.studynotes.dto.note.NoteForm;
@@ -39,10 +42,13 @@ public class NoteController {
     private final NoteService noteService;
     private final TagService tagService;
 
-    /** Показывает только заметки пользователя из текущей сессии. */
+    /** Показывает личные заметки со всеми выбранными тегами или весь список без фильтра. */
     @GetMapping
-    public String listNotes(@AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
-        model.addAttribute("notes", noteService.findAllByOwnerId(currentUser.getUserId()));
+    public String listNotes(@AuthenticationPrincipal StudyNotesUserDetails currentUser,
+                            @RequestParam(defaultValue = "") Set<Long> tagIds, Model model) {
+        Long ownerId = currentUser.getUserId();
+        model.addAttribute("tagFilter", tagService.getFilter(ownerId, tagIds));
+        model.addAttribute("notes", noteService.findByOwnerAndTags(ownerId, tagIds));
         return NOTE_LIST_VIEW;
     }
 

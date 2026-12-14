@@ -71,6 +71,29 @@ thead th:first-child {
     width: 35%;
 }
 
+.tag-filter {
+    margin-block-end: 1.25rem;
+}
+
+.tag-filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    font-size: 0.875rem;
+    color: #52635b;
+}
+
+.tag-filter-controls input {
+    width: min(100%, 15rem);
+    padding: 0.55rem 0.75rem;
+}
+
+.tag-filter-controls a {
+    margin-inline-start: auto;
+}
+
+.tag-filter-options,
 .note-list-tags {
     display: flex;
     flex-wrap: wrap;
@@ -80,15 +103,62 @@ thead th:first-child {
     list-style: none;
 }
 
+.tag-filter-options {
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    max-height: 12rem;
+    overflow-y: auto;
+}
+
+.tag-filter-options li,
 .note-list-tags li {
-    box-sizing: border-box;
     max-width: 100%;
+}
+
+.tag-link {
+    display: block;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    border-radius: 1rem;
+    color: #235b49;
+}
+
+.tag-filter-options .tag-link {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #b8c8bf;
+    font-size: 0.875rem;
+}
+
+.tag-filter-options .tag-link::after {
+    content: " +" / "";
+    white-space: pre;
+}
+
+.tag-filter-options .selected::after {
+    content: " ×" / "";
+}
+
+.note-list-tags .tag-link {
     padding: 0.125rem 0.5rem;
     border-radius: 0.75rem;
     background: #e7f1eb;
-    color: #235b49;
     font-size: 0.8125rem;
     font-weight: 500;
+}
+
+.tag-link.selected {
+    border-color: #235b49;
+    background: #235b49;
+    color: white;
+}
+
+.tag-link:hover {
+    text-decoration: underline;
+}
+
+.tag-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
 }
 
 .note-edit-link,
@@ -104,6 +174,14 @@ td {
 }
 
 @media (max-width: 30rem) {
+    .tag-filter-controls input {
+        flex: 1 1 100%;
+    }
+
+    .tag-filter-controls a {
+        margin-inline-start: 0;
+    }
+
     th, td {
         padding-inline: 0.375rem;
     }

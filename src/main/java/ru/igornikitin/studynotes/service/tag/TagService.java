@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ru.igornikitin.studynotes.domain.tag.Tag;
 import ru.igornikitin.studynotes.dto.tag.TagDto;
+import ru.igornikitin.studynotes.dto.tag.TagFilter;
 import ru.igornikitin.studynotes.repository.TagRepository;
 
 /** Создание и получение личных тегов пользователя. */
@@ -25,6 +26,18 @@ public class TagService {
     /** Возвращает теги владельца в алфавитном порядке. */
     public List<TagDto> findAllByOwnerId(Long ownerId) {
         return tagRepository.findAllByOwnerIdOrderByNameAsc(ownerId);
+    }
+
+    /** Собирает фильтр из личных тегов и проверяет их принадлежность без дополнительных запросов. */
+    public TagFilter getFilter(Long ownerId, Set<Long> selectedIds) {
+        Map<Long, String> namesById = new LinkedHashMap<>();
+        for (TagDto tag : findAllByOwnerId(ownerId)) {
+            namesById.put(tag.id(), tag.name());
+        }
+        if (!namesById.keySet().containsAll(selectedIds)) {
+            throw new TagNotFoundException();
+        }
+        return new TagFilter(namesById, selectedIds);
     }
 
     /** Проверяет выбранные теги до создания новых и объединяет совпадения по идентификатору. */

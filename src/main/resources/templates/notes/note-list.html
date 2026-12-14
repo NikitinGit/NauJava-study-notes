@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/note-list.css}">
     <link rel="stylesheet" th:href="@{/review-count.css}">
     <link rel="stylesheet" th:href="@{/note-review.css}">
+    <script type="module" th:src="@{/tag-filter.js}"></script>
 </head>
 <body>
 <main>
@@ -22,10 +23,32 @@
             <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
         </nav>
     </header>
+    <section class="tag-filter" th:unless="${tagFilter.namesById.isEmpty()}" th:aria-label="#{note.filter.title}">
+        <div class="tag-filter-controls">
+            <input type="search" id="tag-search" autocomplete="off" hidden aria-controls="tag-options"
+                   th:placeholder="#{note.filter.search}" th:aria-label="#{note.filter.search}">
+            <span th:text="#{note.filter.hint}">Совпадение по всем выбранным тегам</span>
+            <a th:unless="${tagFilter.selectedIds.isEmpty()}" th:href="@{/notes}"
+               th:text="#{note.filter.reset}">Сбросить фильтр</a>
+        </div>
+        <ul id="tag-options" class="tag-filter-options">
+            <li th:each="tagId : ${tagFilter.namesById.keySet()}">
+                <a th:fragment="tagLink(tagId)" class="tag-link"
+                   th:with="name=${tagFilter.namesById.get(tagId)}, selected=${tagFilter.selectedIds.contains(tagId)},
+                            nextIds=${tagFilter.idsAfterToggle(tagId)}"
+                   th:href="${nextIds.isEmpty()} ? @{/notes} : @{/notes(tagIds=${nextIds})}"
+                   th:classappend="${selected} ? 'selected'"
+                   th:aria-label="${selected} ? #{note.filter.remove(${name})} : #{note.filter.add(${name})}"
+                   th:text="${name}"></a>
+            </li>
+        </ul>
+        <p id="tag-search-empty" role="status" hidden th:text="#{note.filter.noTags}">Теги не найдены.</p>
+    </section>
     <p role="status" th:if="${noteCreated == true}" th:text="#{note.created}"></p>
     <p role="status" th:if="${noteUpdated == true}" th:text="#{note.updated}"></p>
     <p role="status" th:if="${noteDeleted == true}" th:text="#{note.deleted}"></p>
-    <p th:if="${#lists.isEmpty(notes)}" th:text="#{note.list.empty}">У вас пока нет заметок.</p>
+    <p th:if="${#lists.isEmpty(notes)}"
+       th:text="${tagFilter.selectedIds.isEmpty()} ? #{note.list.empty} : #{note.filter.noNotes}">У вас пока нет заметок.</p>
     <table th:unless="${#lists.isEmpty(notes)}" aria-labelledby="notes-heading">
         <thead>
         <tr>
@@ -37,8 +60,10 @@
         <tr th:each="note : ${notes}">
             <th scope="row">
                 <span th:text="${note.title}"></span>
-                <ul class="note-list-tags" th:unless="${#lists.isEmpty(note.tagNames)}" th:aria-label="#{note.list.tags}">
-                    <li th:each="tagName : ${note.tagNames}" th:text="${tagName}"></li>
+                <ul class="note-list-tags" th:unless="${#lists.isEmpty(note.tagIds)}" th:aria-label="#{note.list.tags}">
+                    <li th:each="tagId : ${note.tagIds}">
+                        <a th:replace="~{::tagLink(${tagId})}"></a>
+                    </li>
                 </ul>
                 <a class="note-edit-link" th:href="@{/notes/{noteId}/edit(noteId=${note.id})}"
                    th:aria-label="#{note.edit.label(${note.title})}" th:text="#{note.edit}">Редактировать</a>

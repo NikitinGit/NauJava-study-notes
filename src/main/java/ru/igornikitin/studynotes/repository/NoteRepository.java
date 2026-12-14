@@ -3,6 +3,7 @@ package ru.igornikitin.studynotes.repository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
@@ -72,18 +73,23 @@ public interface NoteRepository extends Repository<Note, Long> {
     /** Проверяет, есть ли у владельца заметка с указанным идентификатором. */
     boolean existsByIdAndOwnerId(Long id, Long ownerId);
 
-    /** Возвращает все заметки владельца, включая заметки без тегов. Теги упорядочены по названию. */
+    /**
+     * Считает только совпавшие теги, а в список включает все теги заметки по алфавиту.
+     * Каждая пара заметки и тега уникальна, поэтому число совпадений должно равняться размеру фильтра.
+     */
     @Query("""
             SELECT NEW ru.igornikitin.studynotes.dto.note.NoteListItemDto(
                 note.id, note.title, note.content,
-                ARRAY_AGG(tag.name) WITHIN GROUP (ORDER BY tag.name) FILTER (WHERE tag.id IS NOT NULL)
+                ARRAY_AGG(tag.id) WITHIN GROUP (ORDER BY tag.name) FILTER (WHERE tag.id IS NOT NULL)
             )
             FROM Note note
             LEFT JOIN NoteTag noteTag ON noteTag.noteId = note.id AND noteTag.ownerId = note.ownerId
             LEFT JOIN Tag tag ON tag.id = noteTag.tagId AND tag.ownerId = noteTag.ownerId
             WHERE note.ownerId = :ownerId
             GROUP BY note.id, note.title, note.content
+            HAVING COUNT(tag.id) FILTER (WHERE tag.id IN :tagIds) = :tagCount
             ORDER BY note.id DESC
             """)
-    List<NoteListItemDto> findAllByOwnerIdOrderByIdDesc(@Param("ownerId") Long ownerId);
+    List<NoteListItemDto> findByOwnerAndTags(@Param("ownerId") Long ownerId, @Param("tagIds") Set<Long> tagIds,
+                                            @Param("tagCount") long tagCount);
 }

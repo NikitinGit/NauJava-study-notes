@@ -26,9 +26,9 @@ public class NoteService {
     private final NoteTagRepository noteTagRepository;
     private final TagService tagService;
 
-    /** Возвращает данные для списка заметок владельца, начиная с последней добавленной. */
-    public List<NoteListItemDto> findAllByOwnerId(Long ownerId) {
-        return noteRepository.findAllByOwnerIdOrderByIdDesc(ownerId);
+    /** Отбирает заметки владельца по всем выбранным тегам, начиная с последней добавленной. */
+    public List<NoteListItemDto> findByOwnerAndTags(Long ownerId, Set<Long> tagIds) {
+        return noteRepository.findByOwnerAndTags(ownerId, tagIds, tagIds.size());
     }
 
     /** Сохраняет заметку и выбранные владельцем теги в одной транзакции. */
