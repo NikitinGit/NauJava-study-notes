@@ -1,15 +1,21 @@
 package ru.igornikitin.studynotes.service.note;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ru.igornikitin.studynotes.domain.note.Note;
+import ru.igornikitin.studynotes.domain.tag.NoteTag;
+import ru.igornikitin.studynotes.domain.tag.Tag;
 import ru.igornikitin.studynotes.dto.note.NoteForm;
 import ru.igornikitin.studynotes.dto.note.NoteListItemDto;
 import ru.igornikitin.studynotes.repository.NoteRepository;
+import ru.igornikitin.studynotes.repository.NoteTagRepository;
+import ru.igornikitin.studynotes.service.tag.TagService;
 
 /** Операции с личными заметками пользователя. */
 @Service
@@ -17,15 +23,19 @@ import ru.igornikitin.studynotes.repository.NoteRepository;
 public class NoteService {
 
     private final NoteRepository noteRepository;
+    private final NoteTagRepository noteTagRepository;
+    private final TagService tagService;
 
     /** Возвращает данные для списка заметок владельца, начиная с последней добавленной. */
     public List<NoteListItemDto> findAllByOwnerId(Long ownerId) {
         return noteRepository.findAllByOwnerIdOrderByIdDesc(ownerId);
     }
 
-    /** Создаёт заметку для указанного владельца. */
-    public void create(Long ownerId, String title, String content) {
-        noteRepository.save(Note.create(ownerId, title, content));
+    /** Сохраняет заметку и выбранные владельцем теги в одной транзакции. */
+    @Transactional
+    public void create(Long ownerId, NoteForm form) {
+        Note note = noteRepository.save(Note.create(ownerId, form.getTitle(), form.getContent()));
+        updateTags(note, form, Set.of());
     }
 
     /** Заполняет форму редактирования значениями из заметки владельца. */
@@ -34,6 +44,7 @@ public class NoteService {
         NoteForm form = new NoteForm();
         form.setTitle(note.getTitle());
         form.setContent(note.getContent());
+        form.setTagIds(noteTagRepository.findTagIdsByOwnerIdAndNoteId(ownerId, noteId));
         return form;
     }
 
@@ -44,10 +55,29 @@ public class NoteService {
         }
     }
 
-    /** Изменяет заголовок и текст заметки владельца в одной транзакции. */
+    /** Обновляет текст и набор тегов только у заметки владельца. */
     @Transactional
-    public void update(Long noteId, Long ownerId, String title, String content) {
-        getOwnedNote(noteId, ownerId).edit(title, content);
+    public void update(Long noteId, Long ownerId, NoteForm form) {
+        Note note = getOwnedNote(noteId, ownerId);
+        note.edit(form.getTitle(), form.getContent());
+        updateTags(note, form, noteTagRepository.findTagIdsByOwnerIdAndNoteId(ownerId, noteId));
+    }
+
+    /** Меняет только добавленные и снятые связи, сохраняя аудит остальных назначений. */
+    private void updateTags(Note note, NoteForm form, Set<Long> currentTagIds) {
+        Long ownerId = note.getOwnerId();
+        List<Tag> selectedTags = tagService.resolveForNote(ownerId, form.getTagIds(), form.getNewTagNames());
+        Set<Long> removedIds = new HashSet<>(currentTagIds);
+        for (Tag tag : selectedTags) {
+            if (currentTagIds.contains(tag.getId())) {
+                removedIds.remove(tag.getId());
+            } else {
+                noteTagRepository.save(NoteTag.assign(note, tag));
+            }
+        }
+        if (!removedIds.isEmpty()) {
+            noteTagRepository.removeTagsFromNote(ownerId, note.getId(), removedIds);
+        }
     }
 
     /** Возвращает заголовок личной заметки для страницы подтверждения. */

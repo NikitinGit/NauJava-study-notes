@@ -1,6 +1,9 @@
 package ru.igornikitin.studynotes.service.tag;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.AuditorAware;
@@ -24,16 +27,42 @@ public class TagService {
         return tagRepository.findAllByOwnerIdOrderByNameAsc(ownerId);
     }
 
+    /** Проверяет выбранные теги до создания новых и объединяет совпадения по идентификатору. */
+    @Transactional
+    public List<Tag> resolveForNote(Long ownerId, Set<Long> tagIds, Set<String> newTagNames) {
+        Map<Long, Tag> tagsById = new LinkedHashMap<>();
+        if (!tagIds.isEmpty()) {
+            for (Tag tag : tagRepository.findAllByOwnerIdAndIdIn(ownerId, tagIds)) {
+                tagsById.put(tag.getId(), tag);
+            }
+            if (tagsById.size() != tagIds.size()) {
+                throw new TagNotFoundException();
+            }
+        }
+        for (String name : newTagNames) {
+            if (!name.isBlank()) {
+                Tag tag = getOrCreateTag(ownerId, name);
+                tagsById.put(tag.getId(), tag);
+            }
+        }
+        return List.copyOf(tagsById.values());
+    }
+
     /** Создаёт тег или возвращает существующий тег владельца с исходным написанием названия. */
     @Transactional
     public TagDto getOrCreate(Long ownerId, String name) {
+        Tag tag = getOrCreateTag(ownerId, name);
+        return new TagDto(tag.getId(), tag.getName());
+    }
+
+    /** Возвращает сохранённый тег, в том числе при одновременном создании из разных вкладок. */
+    private Tag getOrCreateTag(Long ownerId, String name) {
         Tag tag = Tag.create(ownerId, name);
         String actor = auditActorProvider.getCurrentAuditor()
                 .orElseThrow(() -> new IllegalStateException("Не удалось определить автора тега"));
 
         tagRepository.insertIfAbsent(ownerId, tag.getName(), actor);
-        Tag savedTag = tagRepository.findByOwnerIdAndNameIgnoreCase(ownerId, tag.getName())
+        return tagRepository.findByOwnerIdAndNameIgnoreCase(ownerId, tag.getName())
                 .orElseThrow(() -> new IllegalStateException("Не удалось получить тег после сохранения"));
-        return new TagDto(savedTag.getId(), savedTag.getName());
     }
 }

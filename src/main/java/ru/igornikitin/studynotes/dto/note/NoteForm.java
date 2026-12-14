@@ -1,5 +1,8 @@
 package ru.igornikitin.studynotes.dto.note;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,4 +16,8 @@ public class NoteForm {
     private String title;
 
     private String content;
+
+    private Set<Long> tagIds = new LinkedHashSet<>();
+
+    private Set<String> newTagNames = new LinkedHashSet<>();
 }

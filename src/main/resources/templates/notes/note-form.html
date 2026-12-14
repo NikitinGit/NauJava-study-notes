@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${formTitle}">Новая заметка</title>
     <link rel="stylesheet" th:href="@{/registration.css}">
+    <link rel="stylesheet" th:href="@{/note-form.css}">
+    <script type="module" th:src="@{/note-tags.js}"></script>
 </head>
 <body>
 <main>
@@ -23,6 +25,27 @@
             <label for="content" th:text="#{note.content}">Текст (необязательно)</label>
             <textarea th:field="*{content}" rows="8"></textarea>
         </div>
+        <fieldset class="note-tags">
+            <legend th:text="#{note.tags}">Теги (необязательно)</legend>
+            <div class="tag-entry">
+                <input type="text" id="tag-name" name="newTagNames" autocomplete="off"
+                       th:placeholder="#{note.tags.placeholder}" th:aria-label="#{note.tags.placeholder}">
+                <button type="button" id="add-tag" hidden th:aria-label="#{note.tags.add}">
+                    <span th:text="#{note.tags.add}">Добавить</span>
+                </button>
+            </div>
+            <div class="tag-options">
+                <label th:each="tag : ${availableTags}">
+                    <input type="checkbox" name="tagIds" th:value="${tag.id}" th:checked="${form.tagIds.contains(tag.id)}">
+                    <span th:text="${tag.name}"></span>
+                </label>
+                <label th:each="name : *{newTagNames}" th:unless="${#strings.isEmpty(name)}">
+                    <input type="checkbox" name="newTagNames" th:value="${name}" checked>
+                    <span th:text="${name}"></span>
+                </label>
+            </div>
+            <p class="error" role="alert" th:if="${#fields.hasErrors('tagIds')}" th:text="#{note.tags.invalid}"></p>
+        </fieldset>
         <button type="submit" th:text="#{note.save}">Сохранить</button>
     </form>
 </main>

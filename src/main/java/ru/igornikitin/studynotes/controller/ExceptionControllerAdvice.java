@@ -12,15 +12,16 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import ru.igornikitin.studynotes.service.note.NoteNotFoundException;
+import ru.igornikitin.studynotes.service.tag.TagNotFoundException;
 
 /** Передаёт ошибки запроса и работы с БД на общую страницу ошибок Spring Boot. */
 @Slf4j
 @ControllerAdvice
 public class ExceptionControllerAdvice {
 
-    /** Возвращает 404 для отсутствующей заметки и заметки другого владельца. */
-    @ExceptionHandler(NoteNotFoundException.class)
-    public void handleNoteNotFound(HttpServletResponse response) throws IOException {
+    /** Возвращает 404, если у пользователя нет запрошенной заметки или тега. */
+    @ExceptionHandler({NoteNotFoundException.class, TagNotFoundException.class})
+    public void handleNotFound(HttpServletResponse response) throws IOException {
         response.sendError(HttpStatus.NOT_FOUND.value());
     }
 

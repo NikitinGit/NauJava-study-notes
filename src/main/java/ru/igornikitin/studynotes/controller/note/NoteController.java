@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ru.igornikitin.studynotes.dto.note.NoteForm;
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
 import ru.igornikitin.studynotes.service.note.NoteService;
+import ru.igornikitin.studynotes.service.tag.TagService;
 
 /** Управляет личными заметками вошедшего пользователя. */
 @Controller
@@ -36,6 +37,7 @@ public class NoteController {
     private static final String REDIRECT_TO_NOTE_LIST = "redirect:/notes";
 
     private final NoteService noteService;
+    private final TagService tagService;
 
     /** Показывает только заметки пользователя из текущей сессии. */
     @GetMapping
@@ -46,31 +48,33 @@ public class NoteController {
 
     /** Показывает пустую форму новой заметки. */
     @GetMapping("/new")
-    public String showForm(Model model) {
+    public String showForm(@AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
         model.addAttribute("form", new NoteForm());
-        return NOTE_FORM_VIEW;
+        return renderForm(currentUser.getUserId(), model);
     }
 
     /** Сохраняет заметку от имени вошедшего пользователя или показывает ошибки формы. */
     @PostMapping
     public String create(@Valid @ModelAttribute("form") NoteForm form, BindingResult errors,
                          @AuthenticationPrincipal StudyNotesUserDetails currentUser,
-                         RedirectAttributes redirectAttributes) {
+                         Model model, RedirectAttributes redirectAttributes) {
+        Long ownerId = currentUser.getUserId();
         if (errors.hasErrors()) {
-            return NOTE_FORM_VIEW;
+            return renderForm(ownerId, model);
         }
-        noteService.create(currentUser.getUserId(), form.getTitle(), form.getContent());
+        noteService.create(ownerId, form);
         redirectAttributes.addFlashAttribute("noteCreated", true);
         return REDIRECT_TO_NOTE_LIST;
     }
 
-    /** Открывает форму с заголовком и текстом заметки текущего пользователя. */
+    /** Открывает форму с текстом заметки и отмеченными тегами владельца. */
     @GetMapping("/{noteId}/edit")
     public String showEditForm(@PathVariable Long noteId, @AuthenticationPrincipal StudyNotesUserDetails currentUser,
                                Model model) {
-        model.addAttribute("form", noteService.getEditForm(noteId, currentUser.getUserId()));
+        Long ownerId = currentUser.getUserId();
+        model.addAttribute("form", noteService.getEditForm(noteId, ownerId));
         model.addAttribute("noteId", noteId);
-        return NOTE_FORM_VIEW;
+        return renderForm(ownerId, model);
     }
 
     /** Сохраняет правки владельца или возвращает форму с введёнными значениями и ошибками. */
@@ -82,11 +86,17 @@ public class NoteController {
         if (errors.hasErrors()) {
             noteService.requireOwnership(noteId, ownerId);
             model.addAttribute("noteId", noteId);
-            return NOTE_FORM_VIEW;
+            return renderForm(ownerId, model);
         }
-        noteService.update(noteId, ownerId, form.getTitle(), form.getContent());
+        noteService.update(noteId, ownerId, form);
         redirectAttributes.addFlashAttribute("noteUpdated", true);
         return REDIRECT_TO_NOTE_LIST;
+    }
+
+    /** Загружает доступные теги при каждом показе формы, включая ошибки ввода. */
+    private String renderForm(Long ownerId, Model model) {
+        model.addAttribute("availableTags", tagService.findAllByOwnerId(ownerId));
+        return NOTE_FORM_VIEW;
     }
 
     /** Показывает владельцу название заметки перед удалением. */
