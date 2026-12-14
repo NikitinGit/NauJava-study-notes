@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,9 @@ import ru.igornikitin.studynotes.service.note.NoteReviewService;
 @RequiredArgsConstructor
 public class NoteReviewController {
 
+    /** Количество попыток на одной странице истории повторений. */
+    private static final int HISTORY_PAGE_SIZE = 10;
+
     private final NoteReviewService noteReviewService;
     private final ReviewCountSubscriptions reviewCountSubscriptions;
 
@@ -38,10 +42,21 @@ public class NoteReviewController {
         return "notes/note-review";
     }
 
-    /** Показывает статистику повторений пользователя из текущей сессии. */
+    /** Показывает общую статистику и выбранную страницу истории текущего пользователя. */
     @GetMapping("/statistics")
-    public String showStatistics(@AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
-        model.addAttribute("statistics", noteReviewService.getStatistics(currentUser.getUserId()));
+    public String showStatistics(@AuthenticationPrincipal StudyNotesUserDetails currentUser,
+                                 @RequestParam(defaultValue = "1") int page, Model model) {
+        Long ownerId = currentUser.getUserId();
+        var statistics = noteReviewService.getStatistics(ownerId);
+        model.addAttribute("statistics", statistics);
+        if (statistics.totalAnswers() > 0) {
+            int pageCount = Math.toIntExact(Math.ceilDiv(statistics.totalAnswers(), HISTORY_PAGE_SIZE));
+            int currentPage = Math.clamp(page, 1, pageCount);
+            var pageable = PageRequest.of(currentPage - 1, HISTORY_PAGE_SIZE);
+            model.addAttribute("history", noteReviewService.findHistory(ownerId, pageable));
+            model.addAttribute("page", currentPage);
+            model.addAttribute("pageCount", pageCount);
+        }
         return "notes/review-statistics";
     }
 

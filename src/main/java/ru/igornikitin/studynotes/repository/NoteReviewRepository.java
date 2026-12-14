@@ -2,11 +2,13 @@ package ru.igornikitin.studynotes.repository;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
 import ru.igornikitin.studynotes.domain.note.NoteReview;
+import ru.igornikitin.studynotes.dto.note.ReviewHistoryItemDto;
 import ru.igornikitin.studynotes.dto.note.ReviewResultDto;
 import ru.igornikitin.studynotes.dto.note.ReviewStatisticsDto;
 
@@ -18,6 +20,18 @@ public interface NoteReviewRepository extends Repository<NoteReview, Long> {
 
     /** Возвращает ответы по времени, при совпадении времени — по порядку вставки. */
     List<ReviewResultDto> findByNoteIdOrderByAnsweredAtAscIdAsc(Long noteId);
+
+    /** Сначала возвращает новые попытки владельца. При совпадении времени порядок задаёт ID попытки. */
+    @Query("""
+            SELECT NEW ru.igornikitin.studynotes.dto.note.ReviewHistoryItemDto(
+                note.id, note.title, review.answeredAt, review.remembered
+            )
+            FROM NoteReview review
+            JOIN Note note ON note.id = review.noteId
+            WHERE note.ownerId = :ownerId
+            ORDER BY review.answeredAt DESC, review.id DESC
+            """)
+    List<ReviewHistoryItemDto> findHistoryByOwnerId(@Param("ownerId") Long ownerId, Pageable pageable);
 
     /** Считает все ответы и ответы «Вспомнил» только по заметкам указанного владельца. */
     @Query("""

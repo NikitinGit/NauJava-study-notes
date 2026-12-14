@@ -6,6 +6,7 @@
     <title th:text="#{note.statistics.heading}">Статистика повторений</title>
     <link rel="stylesheet" th:href="@{/registration.css}">
     <link rel="stylesheet" th:href="@{/review-statistics.css}">
+    <script type="module" th:src="@{/review-history.js}"></script>
 </head>
 <body>
 <main th:with="hasAnswers=${statistics.totalAnswers > 0}, successRate=${statistics.successRate()}">
@@ -35,6 +36,25 @@
         </dl>
     </div>
     <p th:unless="${hasAnswers}" th:text="#{note.statistics.empty}"></p>
+    <section th:if="${hasAnswers}" id="review-history" aria-labelledby="history-title">
+        <h2 id="history-title" th:text="#{note.history.title}">История повторений</h2>
+        <ol>
+            <li th:each="attempt : ${history}">
+                <a th:href="@{/notes/review} + '#note-' + ${attempt.noteId}" th:text="${attempt.title}"></a>
+                <time th:datetime="${attempt.answeredAt}"
+                      th:text="${#temporals.format(attempt.answeredAt, 'd MMM yyyy HH:mm z', 'UTC')}"></time>
+                <span th:class="${attempt.remembered} ? 'remembered' : 'forgotten'"
+                      th:text="${attempt.remembered} ? #{note.review.remembered} : #{note.review.forgot}"></span>
+            </li>
+        </ol>
+        <nav th:if="${pageCount > 1}" th:aria-label="#{note.history.title}">
+            <a th:if="${page > 1}" rel="prev" th:href="@{/notes/review/statistics#review-history(page=${page - 1})}"
+               th:text="#{note.history.newer}">Новее</a>
+            <span th:text="#{note.history.page(${page}, ${pageCount})}"></span>
+            <a th:if="${page < pageCount}" rel="next" th:href="@{/notes/review/statistics#review-history(page=${page + 1})}"
+               th:text="#{note.history.older}">Старее</a>
+        </nav>
+    </section>
 </main>
 </body>
 </html>

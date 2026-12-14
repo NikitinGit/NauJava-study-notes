@@ -4,12 +4,14 @@ import java.time.Instant;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ru.igornikitin.studynotes.domain.note.Note;
 import ru.igornikitin.studynotes.domain.note.NoteReview;
 import ru.igornikitin.studynotes.dto.note.NoteReviewItemDto;
+import ru.igornikitin.studynotes.dto.note.ReviewHistoryItemDto;
 import ru.igornikitin.studynotes.dto.note.ReviewResultDto;
 import ru.igornikitin.studynotes.dto.note.ReviewStatisticsDto;
 import ru.igornikitin.studynotes.repository.NoteRepository;
@@ -42,6 +44,11 @@ public class NoteReviewService {
     /** Возвращает статистику повторений владельца за всё время. */
     public ReviewStatisticsDto getStatistics(Long ownerId) {
         return noteReviewRepository.findStatisticsByOwnerId(ownerId);
+    }
+
+    /** Возвращает страницу истории повторений по всем заметкам владельца. */
+    public List<ReviewHistoryItemDto> findHistory(Long ownerId, Pageable pageable) {
+        return noteReviewRepository.findHistoryByOwnerId(ownerId, pageable);
     }
 
     /** Сохраняет ответ владельца и назначает следующий срок только для доступного повторения. */
