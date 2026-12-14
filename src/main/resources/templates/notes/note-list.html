@@ -37,6 +37,9 @@
         <tr th:each="note : ${notes}">
             <th scope="row">
                 <span th:text="${note.title}"></span>
+                <ul class="note-list-tags" th:unless="${#lists.isEmpty(note.tagNames)}" th:aria-label="#{note.list.tags}">
+                    <li th:each="tagName : ${note.tagNames}" th:text="${tagName}"></li>
+                </ul>
                 <a class="note-edit-link" th:href="@{/notes/{noteId}/edit(noteId=${note.id})}"
                    th:aria-label="#{note.edit.label(${note.title})}" th:text="#{note.edit}">Редактировать</a>
                 <a class="note-delete-link" th:href="@{/notes/{noteId}/delete(noteId=${note.id})}"

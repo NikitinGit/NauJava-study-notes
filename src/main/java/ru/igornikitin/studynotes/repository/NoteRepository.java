@@ -72,6 +72,18 @@ public interface NoteRepository extends Repository<Note, Long> {
     /** Проверяет, есть ли у владельца заметка с указанным идентификатором. */
     boolean existsByIdAndOwnerId(Long id, Long ownerId);
 
-    /** Выбирает данные для списка заметок владельца в порядке убывания идентификатора. */
-    List<NoteListItemDto> findAllByOwnerIdOrderByIdDesc(Long ownerId);
+    /** Возвращает все заметки владельца, включая заметки без тегов. Теги упорядочены по названию. */
+    @Query("""
+            SELECT NEW ru.igornikitin.studynotes.dto.note.NoteListItemDto(
+                note.id, note.title, note.content,
+                ARRAY_AGG(tag.name) WITHIN GROUP (ORDER BY tag.name) FILTER (WHERE tag.id IS NOT NULL)
+            )
+            FROM Note note
+            LEFT JOIN NoteTag noteTag ON noteTag.noteId = note.id AND noteTag.ownerId = note.ownerId
+            LEFT JOIN Tag tag ON tag.id = noteTag.tagId AND tag.ownerId = noteTag.ownerId
+            WHERE note.ownerId = :ownerId
+            GROUP BY note.id, note.title, note.content
+            ORDER BY note.id DESC
+            """)
+    List<NoteListItemDto> findAllByOwnerIdOrderByIdDesc(@Param("ownerId") Long ownerId);
 }
