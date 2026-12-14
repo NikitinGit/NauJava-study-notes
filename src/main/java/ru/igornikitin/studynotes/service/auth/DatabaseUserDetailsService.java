@@ -16,12 +16,13 @@ public class DatabaseUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
 
-    /** Загружает логин и сохранённый хеш для проверки пароля. */
+    /** Загружает учётные данные и роль пользователя при входе. */
     @Override
     @NullMarked
     public UserDetails loadUserByUsername(String login) {
         var account = userRepository.findByLogin(login)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return new StudyNotesUserDetails(account.getId(), account.getLogin(), account.getPasswordHash());
+        return new StudyNotesUserDetails(account.getId(), account.getLogin(), account.getPasswordHash(),
+                account.getRole());
     }
 }

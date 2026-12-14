@@ -12,11 +12,13 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.security.web.util.matcher.AndRequestMatcher;
 import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher;
 
+import ru.igornikitin.studynotes.domain.user.UserRole;
+
 /** Настройки безопасности приложения. */
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
 
-    /** Разрешает гостям вход и регистрацию, остальные страницы требуют аутентификации. */
+    /** Гостям доступны главная, вход и регистрация. Отчёты JavaMelody видит только администратор. */
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         // При выходе из аккаунта Spring MVC завершает открытый поток уже после удаления сессии.
@@ -28,6 +30,7 @@ public class SecurityConfig {
                         .requestMatchers(reviewStreamCompletion).permitAll()
                         .requestMatchers("/", "/index.html", "/registration", "/error",
                                 "/home.css", "/registration.css", "/password-visibility.js", "/favicon.ico").permitAll()
+                        .requestMatchers("/monitoring", "/monitoring/**").hasRole(UserRole.ADMIN.name())
                         .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login").permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll());

@@ -17,6 +17,7 @@
     <properties>
         <java.version>21</java.version>
         <fsrs.version>1.0.0</fsrs.version>
+        <javamelody.version>2.9.0</javamelody.version>
     </properties>
 
     <dependencies>
@@ -43,6 +44,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>net.bull.javamelody</groupId>
+            <artifactId>javamelody-spring-boot4-starter</artifactId>
+            <version>${javamelody.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.open-spaced-repetition</groupId>

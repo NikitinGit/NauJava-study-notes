@@ -2,6 +2,8 @@ package ru.igornikitin.studynotes.domain.user;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -26,6 +28,10 @@ public class User extends AuditedEntity {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "text")
+    private UserRole role;
+
     /** Конструктор для загрузки записи через JPA. */
     protected User() {
     }
@@ -35,6 +41,7 @@ public class User extends AuditedEntity {
         return new User(login, passwordHash);
     }
 
+    /** При самостоятельной регистрации выдаётся только роль обычного пользователя. */
     private User(String login, String passwordHash) {
         if (login == null || login.isBlank()) {
             throw new IllegalArgumentException("Укажите логин");
@@ -44,5 +51,6 @@ public class User extends AuditedEntity {
         }
         this.login = login;
         this.passwordHash = passwordHash;
+        this.role = UserRole.USER;
     }
 }
