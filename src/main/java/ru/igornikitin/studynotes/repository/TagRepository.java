@@ -16,9 +16,6 @@ import ru.igornikitin.studynotes.dto.tag.TagDto;
 /** Хранение и поиск личных тегов пользователя. */
 public interface TagRepository extends Repository<Tag, Long> {
 
-    /** Сохраняет новый тег владельца. */
-    Tag save(Tag tag);
-
     /** При одновременном создании одного тега сохраняет название и аудит первой записи. */
     @Modifying
     @NativeQuery("""

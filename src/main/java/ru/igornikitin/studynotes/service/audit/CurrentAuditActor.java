@@ -29,7 +29,7 @@ public class CurrentAuditActor implements AuditorAware<String> {
     }
 
     /** Возвращает ID учётной записи или обозначение гостевого либо служебного вызова. */
-    public String getIdentifier() {
+    private String getIdentifier() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null) {
             return SYSTEM_ACTOR;

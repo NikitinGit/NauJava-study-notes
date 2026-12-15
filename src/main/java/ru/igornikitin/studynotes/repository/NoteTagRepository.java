@@ -34,6 +34,6 @@ public interface NoteTagRepository extends Repository<NoteTag, Long> {
               AND noteTag.noteId = :noteId
               AND noteTag.tagId IN :tagIds
             """)
-    int removeTagsFromNote(@Param("ownerId") Long ownerId, @Param("noteId") Long noteId,
-                           @Param("tagIds") Collection<Long> tagIds);
+    void removeTagsFromNote(@Param("ownerId") Long ownerId, @Param("noteId") Long noteId,
+                            @Param("tagIds") Collection<Long> tagIds);
 }

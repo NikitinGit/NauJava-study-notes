@@ -61,13 +61,6 @@ public class TagService {
         return List.copyOf(tagsById.values());
     }
 
-    /** Создаёт тег или возвращает существующий тег владельца с исходным написанием названия. */
-    @Transactional
-    public TagDto getOrCreate(Long ownerId, String name) {
-        Tag tag = getOrCreateTag(ownerId, name);
-        return new TagDto(tag.getId(), tag.getName());
-    }
-
     /** Возвращает сохранённый тег, в том числе при одновременном создании из разных вкладок. */
     private Tag getOrCreateTag(Long ownerId, String name) {
         Tag tag = Tag.create(ownerId, name);
