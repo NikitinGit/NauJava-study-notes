@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,8 +51,8 @@ class RegistrationControllerTest {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** Форма убирает пробелы по краям логина, сохраняет хеш пароля и не позволяет назначить себе роль ADMIN. */
     @Test
+    @DisplayName("Регистрация обрезает пробелы по краям логина, хеширует пароль и назначает роль USER")
     void registersRegularUserWithNormalizedLoginAndHashedPassword() throws Exception {
         String password = "  учебный пароль  ";
         mockMvc.perform(registration("  student  ", password).param("role", UserRole.ADMIN.name()))
@@ -66,8 +67,8 @@ class RegistrationControllerTest {
         assertThat(passwordEncoder.matches(password, user.getPasswordHash())).isTrue();
     }
 
-    /** Повторная регистрация показывает ошибку у логина и сохраняет пароль прежнего владельца. */
     @Test
+    @DisplayName("Повторная регистрация с занятым логином не меняет пароль владельца")
     void rejectsTakenLoginWithoutChangingPassword() throws Exception {
         mockMvc.perform(registration("student", "original-password"))
                 .andExpect(redirectedUrl("/registration"));
@@ -81,8 +82,8 @@ class RegistrationControllerTest {
         assertThat(passwordEncoder.matches("original-password", user.getPasswordHash())).isTrue();
     }
 
-    /** Пробельные поля формы отклоняются до сохранения пользователя. */
     @Test
+    @DisplayName("Регистрация отклоняет логин и пароль из одних пробелов")
     void rejectsBlankLoginAndPassword() throws Exception {
         mockMvc.perform(registration("   ", "   "))
                 .andExpect(status().isOk())
@@ -91,8 +92,8 @@ class RegistrationControllerTest {
         assertThat(userRepository.count()).isZero();
     }
 
-    /** Пароль ровно на границе лимита BCrypt можно сохранить и проверить. */
     @Test
+    @DisplayName("Регистрация принимает пароль предельной длины в байтах для BCrypt")
     void acceptsPasswordAtBcryptByteLimit() throws Exception {
         mockMvc.perform(registration("student", PASSWORD_AT_BYTE_LIMIT))
                 .andExpect(redirectedUrl("/registration"));
@@ -101,8 +102,8 @@ class RegistrationControllerTest {
         assertThat(passwordEncoder.matches(PASSWORD_AT_BYTE_LIMIT, user.getPasswordHash())).isTrue();
     }
 
-    /** Дополнительный байт превышает лимит BCrypt, хотя символов в пароле меньше. */
     @Test
+    @DisplayName("Регистрация отклоняет пароль, который превышает лимит BCrypt на один байт")
     void rejectsPasswordExceedingBcryptByteLimit() throws Exception {
         mockMvc.perform(registration("student", PASSWORD_AT_BYTE_LIMIT + "a"))
                 .andExpect(status().isOk())
@@ -111,8 +112,8 @@ class RegistrationControllerTest {
         assertThat(userRepository.findByLogin("student")).isEmpty();
     }
 
-    /** Без CSRF-токена сервер не принимает регистрацию. */
     @Test
+    @DisplayName("Без CSRF-токена регистрация отклоняется")
     void rejectsRegistrationWithoutCsrfToken() throws Exception {
         mockMvc.perform(post("/registration").param("login", "student").param("password", "test-password"))
                 .andExpect(status().isForbidden());

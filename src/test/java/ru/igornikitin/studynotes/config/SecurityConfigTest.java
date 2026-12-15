@@ -11,9 +11,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
+
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -46,15 +50,15 @@ class SecurityConfigTest {
         this.registrationService = registrationService;
     }
 
-    /** Гость может открыть главную страницу и обе формы. */
-    @ParameterizedTest
+    @DisplayName("Гостю доступны главная страница, форма входа и регистрация")
+    @ParameterizedTest(name = "GET {0}", quoteTextArguments = false)
     @ValueSource(strings = {"/", "/login", "/registration"})
     void publicPagesAreAvailableToGuests(String path) throws Exception {
         mockMvc.perform(get(path)).andExpect(status().isOk());
     }
 
-    /** Для доступа к личным данным и отчётам требуется вход. */
-    @ParameterizedTest
+    @DisplayName("Защищённые страницы перенаправляют гостя на страницу входа")
+    @ParameterizedTest(name = "GET {0}", quoteTextArguments = false)
     @ValueSource(strings = {"/notes", "/notes/review", "/notes/review/statistics", "/monitoring"})
     void protectedPagesRedirectGuestsToLogin(String path) throws Exception {
         mockMvc.perform(get(path))
@@ -63,8 +67,8 @@ class SecurityConfigTest {
                 .andExpect(unauthenticated());
     }
 
-    /** После входа пользователь открывает свои заметки, а выход завершает ту же сессию. */
     @Test
+    @DisplayName("После входа пользователь видит свои заметки, а выход завершает сессию")
     void logsInWithRegisteredAccountAndInvalidatesSessionOnLogout() throws Exception {
         registrationService.register("student", "test-password");
 
@@ -85,9 +89,9 @@ class SecurityConfigTest {
         assertThat(session.isInvalid()).isTrue();
     }
 
-    /** Неверный пароль и неизвестный логин приводят к одной и той же ошибке входа. */
-    @ParameterizedTest
-    @CsvSource({"student, wrong-password", "unknown, test-password"})
+    @DisplayName("При неверном пароле и неизвестном логине ошибка входа одинакова")
+    @ParameterizedTest(name = "{argumentSetName}")
+    @MethodSource("invalidCredentials")
     void rejectsInvalidCredentials(String login, String password) throws Exception {
         registrationService.register("student", "test-password");
 
@@ -96,8 +100,15 @@ class SecurityConfigTest {
                 .andExpect(unauthenticated());
     }
 
-    /** Без CSRF-токена вход отклоняется даже при верном пароле. */
+    /** Названия причин отказа позволяют различать запуски без вывода паролей. */
+    private static List<Arguments> invalidCredentials() {
+        return List.of(
+                Arguments.argumentSet("Неверный пароль", "student", "wrong-password"),
+                Arguments.argumentSet("Неизвестный логин", "unknown", "test-password"));
+    }
+
     @Test
+    @DisplayName("Вход без CSRF-токена отклоняется даже при верном пароле")
     void rejectsLoginWithoutCsrfToken() throws Exception {
         registrationService.register("student", "test-password");
 
@@ -106,16 +117,16 @@ class SecurityConfigTest {
                 .andExpect(unauthenticated());
     }
 
-    /** Обычный пользователь не видит ссылку на мониторинг и не может открыть отчёт напрямую. */
     @Test
+    @DisplayName("Обычный пользователь не видит ссылку на мониторинг и не может открыть отчёт")
     @WithMockUser(roles = "USER")
     void deniesMonitoringToRegularUser() throws Exception {
         mockMvc.perform(get("/")).andExpect(model().attribute("canViewMonitoring", false));
         mockMvc.perform(get("/monitoring")).andExpect(status().isForbidden());
     }
 
-    /** Администратору доступна ссылка на главной странице и сам отчёт JavaMelody. */
     @Test
+    @DisplayName("Администратор видит ссылку на мониторинг и может открыть отчёт")
     @WithMockUser(roles = "ADMIN")
     void allowsMonitoringForAdministrator() throws Exception {
         mockMvc.perform(get("/")).andExpect(model().attribute("canViewMonitoring", true));

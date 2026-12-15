@@ -20,6 +20,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -81,8 +82,8 @@ class NoteTagIntegrationTest {
         jdbcClient.sql("DELETE FROM users WHERE id IN (:userIds)").param("userIds", userIds).update();
     }
 
-    /** Пробелы по краям и разный регистр не создают дублей. Пустые названия пропускаются. */
     @Test
+    @DisplayName("Пустые названия тегов пропускаются, а регистр и пробелы по краям не создают дубликатов")
     void createsDistinctTagsAndAssignsThemToNewNote() throws Exception {
         long noteId = createNote(owner, "Коллекции", "  Java  ", "java", "   ", "JVM");
 
@@ -90,8 +91,8 @@ class NoteTagIntegrationTest {
         assertThat(assignedTagIds(noteId)).containsExactlyInAnyOrder(tagId(owner, "Java"), tagId(owner, "JVM"));
     }
 
-    /** Выбранные теги назначаются по ID. Повторный ввод названия не дублирует связь. */
     @Test
+    @DisplayName("Новые и выбранные теги назначаются заметке без дубликатов")
     void assignsExistingAndNewTagsWithoutDuplicates() throws Exception {
         long firstNoteId = createNote(owner, "Интерфейсы", "Java", "JVM");
         Long javaId = tagId(owner, "Java");
@@ -109,8 +110,8 @@ class NoteTagIntegrationTest {
                 .containsExactlyInAnyOrder(javaId, jvmId, tagId(owner, "Spring"));
     }
 
-    /** Изменение набора тегов одной заметки сохраняет назначения другой. */
     @Test
+    @DisplayName("Изменение тегов одной заметки не затрагивает другие заметки")
     void changesTagsOnlyOnEditedNote() throws Exception {
         long editedNoteId = createNote(owner, "Репозитории", "Java", "JDBC");
         long otherNoteId = createNote(owner, "Доступ к БД", "JDBC", "Spring");
@@ -132,8 +133,8 @@ class NoteTagIntegrationTest {
         assertThat(assignedTagIds(otherNoteId)).containsExactlyInAnyOrder(jdbcId, springId);
     }
 
-    /** Снятие всех тегов сохраняет сами теги для повторного выбора. */
     @Test
+    @DisplayName("После снятия всех тегов с заметки они остаются доступны для выбора")
     void removesAllAssignmentsWithoutDeletingTags() throws Exception {
         long noteId = createNote(owner, "Контейнер", "Java", "Spring");
 
@@ -146,8 +147,8 @@ class NoteTagIntegrationTest {
         assertThat(tagNames(owner)).containsExactlyInAnyOrder("Java", "Spring");
     }
 
-    /** Совпасть должны все выбранные теги. Дополнительный тег не исключает заметку из результата. */
     @Test
+    @DisplayName("Фильтр требует все выбранные теги и допускает дополнительные")
     void filtersByAllSelectedTagsIncludingNotesWithExtraTags() throws Exception {
         createNote(owner, "Внедрение зависимостей", "Java", "Spring");
         createNote(owner, "Транзакции", "Java", "Spring", "SQL");
@@ -166,8 +167,8 @@ class NoteTagIntegrationTest {
                 .andExpect(content().string(not(containsString("Черновик"))));
     }
 
-    /** Если ни одна заметка не содержит оба тега, список пуст до сброса фильтра. */
     @Test
+    @DisplayName("При отсутствии совпадений список пуст до сброса фильтра")
     void emptyIntersectionDoesNotFallBackToAllNotes() throws Exception {
         createNote(owner, "Потоки", "Java");
         createNote(owner, "Индексы", "SQL");
@@ -184,8 +185,8 @@ class NoteTagIntegrationTest {
                 .andExpect(content().string(not(containsString("Чужая заметка"))));
     }
 
-    /** Одинаковые имена у двух пользователей относятся к разным тегам и разным заметкам. */
     @Test
+    @DisplayName("Одноимённые теги разных пользователей независимы")
     void separatesTagsWithSameNameByOwner() throws Exception {
         long firstNoteId = createNote(owner, "Классы", "Java");
         long secondNoteId = createNote(otherUser, "Объекты", "Java");
@@ -197,8 +198,8 @@ class NoteTagIntegrationTest {
         assertThat(assignedTagIds(secondNoteId)).containsExactly(secondTagId);
     }
 
-    /** Фильтр и обе формы предлагают только личные теги. */
     @Test
+    @DisplayName("В фильтре и формах заметок доступны только свои теги")
     void hidesAnotherUsersTagsFromFilterAndForms() throws Exception {
         long noteId = createNote(owner, "Вопрос", "Мой тег");
         createNote(otherUser, "Другой вопрос", "Скрытый тег");
@@ -211,8 +212,8 @@ class NoteTagIntegrationTest {
         }
     }
 
-    /** Попытка создать заметку с чужим тегом отменяет и вставку самой заметки. */
     @Test
+    @DisplayName("При выборе чужого тега новая заметка не сохраняется")
     void rollsBackNoteCreationWithForeignTag() throws Exception {
         createNote(otherUser, "Другой вопрос", "Скрытый тег");
         Long foreignId = tagId(otherUser, "Скрытый тег");
@@ -227,8 +228,8 @@ class NoteTagIntegrationTest {
         assertThat(tagNames(owner)).isEmpty();
     }
 
-    /** Чужой тег среди своих отменяет правки заголовка и набора тегов. */
     @Test
+    @DisplayName("Чужой тег среди выбранных отменяет изменения заголовка и тегов заметки")
     void rollsBackEditWithMixedOwnershipTags() throws Exception {
         long noteId = createNote(owner, "Исходный вопрос", "Личный тег");
         long otherNoteId = createNote(otherUser, "Другой вопрос", "Скрытый тег");
@@ -247,8 +248,8 @@ class NoteTagIntegrationTest {
         assertThat(assignedTagIds(otherNoteId)).containsExactly(foreignId);
     }
 
-    /** Подстановка чужого идентификатора в фильтр отклоняется даже в сочетании с личным тегом. */
     @Test
+    @DisplayName("Фильтр с чужим тегом возвращает 404, даже если среди выбранных есть свои теги")
     void rejectsForeignTagInFilter() throws Exception {
         createNote(owner, "Вопрос", "Личный тег");
         createNote(otherUser, "Другой вопрос", "Скрытый тег");

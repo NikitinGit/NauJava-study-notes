@@ -18,8 +18,11 @@ import java.util.List;
 
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -74,8 +77,8 @@ class NoteControllerTest {
         otherUser = registerUser("other-user");
     }
 
-    /** Идентификатор из запроса не позволяет создать заметку от чужого имени. */
     @Test
+    @DisplayName("Заметка принадлежит вошедшему пользователю даже при подмене ID владельца")
     void createsNoteForAuthenticatedUserDespiteSubmittedOwnerId() throws Exception {
         mockMvc.perform(get("/notes/new").with(user(owner)))
                 .andExpect(status().isOk())
@@ -96,8 +99,8 @@ class NoteControllerTest {
         });
     }
 
-    /** Для создания заметки достаточно одного заголовка. */
     @Test
+    @DisplayName("Заметку можно создать с одним заголовком")
     void acceptsTitleWithoutContent() throws Exception {
         mockMvc.perform(post("/notes").with(user(owner)).with(csrf()).param("title", "Черновик"))
                 .andExpect(redirectedUrl("/notes"));
@@ -108,8 +111,8 @@ class NoteControllerTest {
         });
     }
 
-    /** Пробельный заголовок возвращает форму с ошибкой без создания заметки. */
     @Test
+    @DisplayName("Заметка с заголовком из одних пробелов не создаётся")
     void rejectsCreationWithBlankTitle() throws Exception {
         mockMvc.perform(post("/notes").with(user(owner)).with(csrf()).param("title", "   "))
                 .andExpect(status().isOk())
@@ -119,8 +122,8 @@ class NoteControllerTest {
         assertThat(storedNotes()).isEmpty();
     }
 
-    /** В списке, в режиме карточек и в очереди повторений пользователь видит только свои заметки. */
-    @ParameterizedTest
+    @DisplayName("Пользователь видит только свои заметки")
+    @ParameterizedTest(name = "GET {0}", quoteTextArguments = false)
     @ValueSource(strings = {"/notes", "/notes/review", "/notes/review/due"})
     void showsOnlyCurrentUsersNotes(String path) throws Exception {
         saveNote(owner, "Мой вопрос", "Мой ответ");
@@ -134,8 +137,8 @@ class NoteControllerTest {
                 .andExpect(content().string(not(containsString("Чужой ответ"))));
     }
 
-    /** Форма открывает существующую заметку, сохранение меняет её текст и заголовок. */
     @Test
+    @DisplayName("Владелец может открыть заметку и изменить её заголовок и текст")
     void ownerCanOpenAndUpdateNote() throws Exception {
         Long noteId = saveNote(owner, "Черновик", "Первый вариант");
 
@@ -153,8 +156,8 @@ class NoteControllerTest {
         assertOnlyStoredNote(noteId, "Коллекции", "Второй вариант");
     }
 
-    /** При ошибке заголовка форма остаётся в режиме редактирования, прежний текст сохраняется. */
     @Test
+    @DisplayName("При заголовке из одних пробелов форма показывает ошибку, а текст заметки не меняется")
     void rejectsUpdateWithBlankTitle() throws Exception {
         Long noteId = saveNote(owner, "Коллекции", "Исходный текст");
 
@@ -167,8 +170,8 @@ class NoteControllerTest {
         assertOnlyStoredNote(noteId, "Коллекции", "Исходный текст");
     }
 
-    /** Открытие подтверждения сохраняет запись, и только POST удаляет выбранную заметку. */
     @Test
+    @DisplayName("После подтверждения удаляется только выбранная заметка")
     void ownerCanDeleteOnlyTheConfirmedNote() throws Exception {
         Long noteId = saveNote(owner, "Черновик", "Текст черновика");
         Long keptNoteId = saveNote(owner, "Конспект", "Важный текст");
@@ -187,8 +190,8 @@ class NoteControllerTest {
         mockMvc.perform(get(EDIT_NOTE, noteId).with(user(owner))).andExpect(status().isNotFound());
     }
 
-    /** Прямой переход к чужим формам не раскрывает ни заголовок, ни текст. */
-    @ParameterizedTest
+    @DisplayName("Запрос формы для чужой заметки возвращает 404 и не раскрывает её содержимое")
+    @ParameterizedTest(name = "GET {0}", quoteTextArguments = false)
     @ValueSource(strings = {EDIT_NOTE, DELETE_NOTE})
     void hidesOtherUsersNoteInEditAndDeleteForms(String path) throws Exception {
         Long noteId = saveNote(owner, "Личный вопрос", "Личный ответ");
@@ -199,9 +202,9 @@ class NoteControllerTest {
                 .andExpect(content().string(not(containsString("Личный ответ"))));
     }
 
-    /** Чужую заметку нельзя изменить, даже передав ID владельца. Ошибка заголовка также приводит к 404. */
-    @ParameterizedTest
-    @ValueSource(strings = {"Подмена заголовка", "   "})
+    @DisplayName("Попытка изменить чужую заметку возвращает 404 даже при подмене ID владельца")
+    @ParameterizedTest(name = "{argumentSetName}")
+    @MethodSource("titlesForUnauthorizedEdit")
     void rejectsEditingAnotherUsersNote(String title) throws Exception {
         Long noteId = saveNote(owner, "Личный вопрос", "Личный ответ");
 
@@ -213,8 +216,15 @@ class NoteControllerTest {
         assertOnlyStoredNote(noteId, "Личный вопрос", "Личный ответ");
     }
 
-    /** Прямая отправка формы удаления чужой заметки оставляет запись у владельца. */
+    /** Эти заголовки проверяют доступ при успешной валидации формы и при ошибке ввода. */
+    private static List<Arguments> titlesForUnauthorizedEdit() {
+        return List.of(
+                Arguments.argumentSet("Заполненный заголовок", "Подмена заголовка"),
+                Arguments.argumentSet("Заголовок из одних пробелов", "   "));
+    }
+
     @Test
+    @DisplayName("Попытка удалить чужую заметку возвращает 404, заметка остаётся у владельца")
     void rejectsDeletingAnotherUsersNote() throws Exception {
         Long noteId = saveNote(owner, "Личный вопрос", "Личный ответ");
 
