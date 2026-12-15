@@ -26,7 +26,9 @@ public class RegistrationService {
         User user = User.register(login, passwordEncoder.encode(password));
         String actor = auditActorProvider.getCurrentAuditor()
                 .orElseThrow(() -> new IllegalStateException("Не удалось определить автора регистрации"));
-        if (userRepository.insertIfLoginAvailable(user.getLogin(), user.getPasswordHash(), actor) == 0) {
+        int insertedRows = userRepository.insertIfLoginAvailable(
+                user.getLogin(), user.getPasswordHash(), user.getRole(), actor);
+        if (insertedRows == 0) {
             throw new LoginAlreadyTakenException();
         }
     }
