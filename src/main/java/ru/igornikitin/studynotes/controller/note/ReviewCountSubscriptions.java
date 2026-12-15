@@ -2,6 +2,7 @@ package ru.igornikitin.studynotes.controller.note;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,6 +13,8 @@ import jakarta.servlet.http.HttpSessionIdListener;
 import jakarta.servlet.http.HttpSessionListener;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.ContextClosedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -34,6 +37,7 @@ public class ReviewCountSubscriptions implements HttpSessionListener, HttpSessio
 
     private final NoteReviewService noteReviewService;
     private final Set<Subscription> subscriptions = ConcurrentHashMap.newKeySet();
+    private volatile boolean shuttingDown;
 
     /** Подписывает вкладку на счётчик владельца и отправляет его текущее значение, включая ноль. */
     public SseEmitter subscribe(Long ownerId, String sessionId) throws IOException {
@@ -46,18 +50,30 @@ public class ReviewCountSubscriptions implements HttpSessionListener, HttpSessio
 
         subscription.sendCount(initialCount);
         subscriptions.add(subscription);
+        // Остановка могла начаться, пока мы получали первый счётчик.
+        if (shuttingDown) {
+            completeStream(subscription);
+        }
+
         return emitter;
     }
 
-    /** Получает счётчик один раз для каждого пользователя и отправляет его во все подключённые вкладки. */
-    public void refreshReviewCounts() {
-        subscriptions.stream()
-                .collect(Collectors.groupingBy(Subscription::ownerId))
-                .forEach(this::sendOwnerCount);
+    /** Готовит одну задачу на владельца, чтобы все его вкладки получили результат одного запроса. */
+    public List<Runnable> createRefreshTasks() {
+        var subscriptionsByOwner = subscriptions.stream()
+                .collect(Collectors.groupingBy(Subscription::ownerId));
+        var tasks = new ArrayList<Runnable>(subscriptionsByOwner.size());
+        subscriptionsByOwner.forEach((ownerId, tabs) -> tasks.add(() -> sendOwnerCount(ownerId, tabs)));
+
+        return tasks;
     }
 
     /** При ошибке чтения пропускает владельца до следующего запуска и продолжает рассылку. */
     private void sendOwnerCount(Long ownerId, List<Subscription> ownerSubscriptions) {
+        if (ownerSubscriptions.stream().noneMatch(subscriptions::contains)) {
+            return;
+        }
+
         long count;
         try {
             count = noteReviewService.countNotesDueForReview(ownerId);
@@ -67,12 +83,29 @@ public class ReviewCountSubscriptions implements HttpSessionListener, HttpSessio
         }
 
         for (Subscription subscription : ownerSubscriptions) {
+            if (!subscriptions.contains(subscription)) {
+                continue;
+            }
             try {
                 subscription.sendCount(count);
             } catch (IOException | IllegalStateException exception) {
                 subscriptions.remove(subscription);
                 log.debug("Не удалось отправить счётчик повторений пользователю {}", ownerId, exception);
             }
+        }
+    }
+
+    /** Завершает SSE-запросы до того, как веб-сервер начнёт ждать их окончания. */
+    @EventListener(ContextClosedEvent.class)
+    void closeStreamsOnShutdown() {
+        shuttingDown = true;
+        subscriptions.forEach(this::completeStream);
+    }
+
+    /** При остановке сервера вкладка может переподключиться, поэтому событие выхода не отправляем. */
+    private void completeStream(Subscription subscription) {
+        if (subscriptions.remove(subscription)) {
+            subscription.emitter().complete();
         }
     }
 
