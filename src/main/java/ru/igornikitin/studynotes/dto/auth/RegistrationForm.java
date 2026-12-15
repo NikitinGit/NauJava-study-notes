@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.validator.constraints.CodePointLength;
 
+import ru.igornikitin.studynotes.domain.user.User;
+
 /** Данные HTML-формы регистрации. */
 @Getter
 @Setter
@@ -21,6 +23,11 @@ public class RegistrationForm {
 
     @NotBlank(message = "{registration.password.required}")
     private String password;
+
+    /** Приводит логин к сохраняемому виду до проверки его длины. */
+    public void setLogin(String login) {
+        this.login = User.normalizeLogin(login);
+    }
 
     /** Проверяет длину пароля в кодировке UTF-8. */
     public boolean passwordExceedsBcryptLimit() {

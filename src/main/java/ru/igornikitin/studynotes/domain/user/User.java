@@ -36,6 +36,11 @@ public class User extends AuditedEntity {
     protected User() {
     }
 
+    /** Убирает пробелы по краям логина так же, как Spring Security при входе. */
+    public static String normalizeLogin(String login) {
+        return login == null ? "" : login.trim();
+    }
+
     /** Создаёт учётную запись с логином и заранее вычисленным BCrypt-хешем пароля. */
     public static User register(String login, String passwordHash) {
         return new User(login, passwordHash);
@@ -43,13 +48,14 @@ public class User extends AuditedEntity {
 
     /** При самостоятельной регистрации выдаётся только роль обычного пользователя. */
     private User(String login, String passwordHash) {
-        if (login == null || login.isBlank()) {
+        String normalizedLogin = normalizeLogin(login);
+        if (normalizedLogin.isBlank()) {
             throw new IllegalArgumentException("Укажите логин");
         }
         if (passwordHash == null || passwordHash.isBlank()) {
             throw new IllegalArgumentException("Укажите хеш пароля");
         }
-        this.login = login;
+        this.login = normalizedLogin;
         this.passwordHash = passwordHash;
         this.role = UserRole.USER;
     }
