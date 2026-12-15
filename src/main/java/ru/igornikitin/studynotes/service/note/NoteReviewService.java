@@ -2,7 +2,10 @@ package ru.igornikitin.studynotes.service.note;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.igornikitin.studynotes.domain.note.Note;
 import ru.igornikitin.studynotes.domain.note.NoteReview;
 import ru.igornikitin.studynotes.dto.note.NoteReviewItemDto;
+import ru.igornikitin.studynotes.dto.note.ReviewCountDto;
 import ru.igornikitin.studynotes.dto.note.ReviewHistoryItemDto;
 import ru.igornikitin.studynotes.dto.note.ReviewResultDto;
 import ru.igornikitin.studynotes.dto.note.ReviewStatisticsDto;
@@ -38,9 +42,24 @@ public class NoteReviewService {
         return noteRepository.findNotesDueForReview(ownerId, clock.instant());
     }
 
-    /** Возвращает число доступных для повторения заметок владельца без загрузки их содержимого. */
+    /** Возвращает начальное значение счётчика при подключении одной вкладки. */
     public long countNotesDueForReview(Long ownerId) {
-        return noteRepository.countNotesDueForReview(ownerId, clock.instant());
+        return countNotesDueForReviewByOwners(Set.of(ownerId)).get(ownerId);
+    }
+
+    /** Возвращает счётчик каждого владельца на один и тот же момент времени. */
+    public Map<Long, Long> countNotesDueForReviewByOwners(Set<Long> ownerIds) {
+        if (ownerIds.isEmpty()) {
+            return Map.of();
+        }
+
+        // GROUP BY пропускает владельцев, у которых нет доступных для повторения заметок.
+        Map<Long, Long> countsByOwner = HashMap.newHashMap(ownerIds.size());
+        ownerIds.forEach(ownerId -> countsByOwner.put(ownerId, 0L));
+        for (ReviewCountDto result : noteRepository.countNotesDueForReviewByOwners(ownerIds, clock.instant())) {
+            countsByOwner.put(result.ownerId(), result.count());
+        }
+        return countsByOwner;
     }
 
     /** Возвращает статистику повторений владельца за всё время. */

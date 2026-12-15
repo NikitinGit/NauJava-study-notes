@@ -1,5 +1,6 @@
 package ru.igornikitin.studynotes.scheduler;
 
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
@@ -32,16 +33,25 @@ public class ReviewCountScheduler {
         this.reviewCountExecutor = reviewCountExecutor;
     }
 
-    /** Пропускает запуск, если предыдущая рассылка ещё идёт. */
+    /** Передаёт подсчёт и отправку в пул. Пропускает запуск, пока идёт предыдущая рассылка. */
     @Scheduled(cron = "${study-notes.review-count.cron}")
     public void refreshReviewCounts() {
-        if (!currentRefresh.isDone()) {
+        if (!currentRefresh.isDone() || !reviewCountSubscriptions.hasSubscribers()) {
             return;
         }
 
-        var tasks = reviewCountSubscriptions.createRefreshTasks();
+        currentRefresh = reviewCountExecutor.submitCompletable(reviewCountSubscriptions::createRefreshTasks)
+                .thenCompose(this::sendCounts)
+                .exceptionally(exception -> {
+                    log.warn("Не удалось выполнить рассылку счётчиков повторений", exception);
+                    return null;
+                });
+    }
+
+    /** Распределяет отправку готовых счётчиков между потоками и отслеживает завершение всей рассылки. */
+    private CompletableFuture<Void> sendCounts(List<Runnable> tasks) {
         if (tasks.isEmpty()) {
-            return;
+            return CompletableFuture.completedFuture(null);
         }
 
         // Потоки разбирают очередь пользователей одной рассылки. Число задач в пуле ограничено числом потоков.
@@ -52,7 +62,7 @@ public class ReviewCountScheduler {
         for (int i = 0; i < workerCount; i++) {
             workers[i] = reviewCountExecutor.submitCompletable(() -> sendPendingCounts(pending));
         }
-        currentRefresh = CompletableFuture.allOf(workers);
+        return CompletableFuture.allOf(workers);
     }
 
     /** Освободившийся поток берёт следующего пользователя, пока не закончатся задачи этой рассылки. */

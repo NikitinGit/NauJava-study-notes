@@ -15,6 +15,7 @@ import org.springframework.data.repository.query.Param;
 import ru.igornikitin.studynotes.domain.note.Note;
 import ru.igornikitin.studynotes.dto.note.NoteListItemDto;
 import ru.igornikitin.studynotes.dto.note.NoteReviewItemDto;
+import ru.igornikitin.studynotes.dto.note.ReviewCountDto;
 
 /** Хранение личных заметок и чтение по идентификатору владельца. */
 public interface NoteRepository extends Repository<Note, Long> {
@@ -29,8 +30,7 @@ public interface NoteRepository extends Repository<Note, Long> {
     /** Для списка и счётчика действует то же правило, что и в {@link Note#isDueForReview(Instant)}. */
     String DUE_NOTES_FILTER = """
             FROM Note note
-            WHERE note.ownerId = :ownerId
-              AND (note.nextReviewAt IS NULL OR note.nextReviewAt <= :now)
+            WHERE (note.nextReviewAt IS NULL OR note.nextReviewAt <= :now)
             """;
 
     /** Сохраняет новую или отредактированную заметку. */
@@ -53,13 +53,20 @@ public interface NoteRepository extends Repository<Note, Long> {
 
     /** Сначала возвращает заметки с самым ранним сроком повторения, затем заметки без срока. */
     @Query(REVIEW_ITEM_PROJECTION + DUE_NOTES_FILTER + """
+              AND note.ownerId = :ownerId
             ORDER BY note.nextReviewAt ASC NULLS LAST, note.id ASC
             """)
     List<NoteReviewItemDto> findNotesDueForReview(@Param("ownerId") Long ownerId, @Param("now") Instant now);
 
-    /** Возвращает число доступных для повторения заметок владельца без загрузки их содержимого. */
-    @Query("SELECT COUNT(note) " + DUE_NOTES_FILTER)
-    long countNotesDueForReview(@Param("ownerId") Long ownerId, @Param("now") Instant now);
+    /** Считает доступные для повторения заметки по владельцам одним запросом. */
+    @Query("""
+            SELECT NEW ru.igornikitin.studynotes.dto.note.ReviewCountDto(note.ownerId, COUNT(note))
+            """ + DUE_NOTES_FILTER + """
+              AND note.ownerId IN :ownerIds
+            GROUP BY note.ownerId
+            """)
+    List<ReviewCountDto> countNotesDueForReviewByOwners(@Param("ownerIds") Set<Long> ownerIds,
+                                                        @Param("now") Instant now);
 
     /** Выбирает заголовок заметки владельца для подтверждения удаления. */
     @Query("SELECT note.title FROM Note note WHERE note.id = :noteId AND note.ownerId = :ownerId")

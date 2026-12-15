@@ -58,30 +58,26 @@ public class ReviewCountSubscriptions implements HttpSessionListener, HttpSessio
         return emitter;
     }
 
-    /** Готовит одну задачу на владельца, чтобы все его вкладки получили результат одного запроса. */
+    /** Проверяет, есть ли открытые вкладки для очередной рассылки. */
+    public boolean hasSubscribers() {
+        return !subscriptions.isEmpty();
+    }
+
+    /** Загружает счётчики всех подключённых владельцев и готовит по одной задаче на владельца. */
     public List<Runnable> createRefreshTasks() {
         var subscriptionsByOwner = subscriptions.stream()
                 .collect(Collectors.groupingBy(Subscription::ownerId));
+        var countsByOwner = noteReviewService.countNotesDueForReviewByOwners(subscriptionsByOwner.keySet());
         var tasks = new ArrayList<Runnable>(subscriptionsByOwner.size());
-        subscriptionsByOwner.forEach((ownerId, tabs) -> tasks.add(() -> sendOwnerCount(ownerId, tabs)));
-
+        subscriptionsByOwner.forEach((ownerId, tabs) -> {
+            long count = countsByOwner.get(ownerId);
+            tasks.add(() -> sendDueCardCountToUser(count, tabs));
+        });
         return tasks;
     }
 
-    /** При ошибке чтения пропускает владельца до следующего запуска и продолжает рассылку. */
-    private void sendOwnerCount(Long ownerId, List<Subscription> ownerSubscriptions) {
-        if (ownerSubscriptions.stream().noneMatch(subscriptions::contains)) {
-            return;
-        }
-
-        long count;
-        try {
-            count = noteReviewService.countNotesDueForReview(ownerId);
-        } catch (RuntimeException exception) {
-            log.warn("Не удалось получить число доступных повторений для пользователя {}", ownerId, exception);
-            return;
-        }
-
+    /** Отправляет число карточек к повторению во все подключённые вкладки одного пользователя. */
+    private void sendDueCardCountToUser(long count, List<Subscription> ownerSubscriptions) {
         for (Subscription subscription : ownerSubscriptions) {
             if (!subscriptions.contains(subscription)) {
                 continue;
@@ -90,7 +86,7 @@ public class ReviewCountSubscriptions implements HttpSessionListener, HttpSessio
                 subscription.sendCount(count);
             } catch (IOException | IllegalStateException exception) {
                 subscriptions.remove(subscription);
-                log.debug("Не удалось отправить счётчик повторений пользователю {}", ownerId, exception);
+                log.debug("Не удалось отправить счётчик повторений пользователю {}", subscription.ownerId(), exception);
             }
         }
     }
