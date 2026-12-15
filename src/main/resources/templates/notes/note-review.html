@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="#{note.review.title}">Вопрос — ответ</title>
+    <title th:text="#{note.review.title}">Вопрос и ответ</title>
     <link rel="stylesheet" th:href="@{/registration.css}">
     <link rel="stylesheet" th:href="@{/note-list.css}">
     <link rel="stylesheet" th:href="@{/review-count.css}">
@@ -16,7 +16,7 @@
         <th:block th:replace="~{fragments/review-count :: counter}"></th:block>
     </div>
     <header>
-        <h1 th:text="#{note.review.title}">Вопрос — ответ</h1>
+        <h1 th:text="#{note.review.title}">Вопрос и ответ</h1>
         <a th:href="@{/notes/review/statistics}" th:text="#{note.statistics.title}">Статистика</a>
     </header>
     <th:block th:if="${#lists.isEmpty(notes)}">

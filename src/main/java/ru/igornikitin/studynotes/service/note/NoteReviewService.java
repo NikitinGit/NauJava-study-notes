@@ -28,7 +28,7 @@ public class NoteReviewService {
     private final ReviewIntervalCalculator reviewIntervalCalculator;
     private final Clock clock;
 
-    /** Возвращает заметки владельца для режима «Вопрос — ответ». */
+    /** Возвращает заметки владельца для режима «Вопрос и ответ». */
     public List<NoteReviewItemDto> findNotesForReview(Long ownerId) {
         return noteRepository.findNotesForReview(ownerId);
     }

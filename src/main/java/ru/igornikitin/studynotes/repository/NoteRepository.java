@@ -43,7 +43,7 @@ public interface NoteRepository extends Repository<Note, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Note> findForReviewByIdAndOwnerId(Long id, Long ownerId);
 
-    /** Возвращает все заметки владельца для режима «Вопрос — ответ». */
+    /** Выбирает все карточки владельца независимо от срока повторения. */
     @Query(REVIEW_ITEM_PROJECTION + """
             FROM Note note
             WHERE note.ownerId = :ownerId

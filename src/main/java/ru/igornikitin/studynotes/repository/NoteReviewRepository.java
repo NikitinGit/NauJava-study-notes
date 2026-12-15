@@ -18,7 +18,7 @@ public interface NoteReviewRepository extends Repository<NoteReview, Long> {
     /** Сохраняет ответ после проверки владельца заметки. */
     NoteReview save(NoteReview review);
 
-    /** Возвращает ответы по времени, при совпадении времени — по порядку вставки. */
+    /** Сортирует ответы по времени. При равном времени первым идёт ответ с меньшим ID. */
     List<ReviewResultDto> findByNoteIdOrderByAnsweredAtAscIdAsc(Long noteId);
 
     /** Сначала возвращает новые попытки владельца. При совпадении времени порядок задаёт ID попытки. */

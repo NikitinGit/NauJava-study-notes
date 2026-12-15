@@ -55,7 +55,7 @@ class NoteReviewControllerTest {
     /** Начало занятия по серверным часам. */
     private static final Instant FIRST_ANSWER_AT = Instant.parse("2026-12-15T09:00:00Z");
 
-    /** Отправка самооценки на странице «Вопрос — ответ». */
+    /** Отправка самооценки на странице «Вопрос и ответ». */
     private static final String REVIEW_ANSWER = "/notes/review/{noteId}";
 
     /** Отправка самооценки из очереди доступных повторений. */
