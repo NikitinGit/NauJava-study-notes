@@ -61,9 +61,10 @@ public class Note extends AuditedEntity {
         this.content = content == null ? "" : content;
     }
 
-    /** Разрешает ответ, если срок повторения ещё не назначен или уже наступил. */
-    public boolean isDueForReview() {
-        return nextReviewAt == null || !nextReviewAt.isAfter(Instant.now());
+    /** Разрешает ответ, если срок повторения не назначен или наступил к указанному моменту. */
+    public boolean isDueForReview(Instant now) {
+        Objects.requireNonNull(now, "Укажите время проверки");
+        return nextReviewAt == null || !nextReviewAt.isAfter(now);
     }
 
     /** Назначает срок следующего повторения после ответа владельца. */

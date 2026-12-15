@@ -26,7 +26,7 @@ public interface NoteRepository extends Repository<Note, Long> {
             )
             """;
 
-    /** Для списка и счётчика действует правило Note.isDueForReview() на указанный момент. */
+    /** Для списка и счётчика действует то же правило, что и в {@link Note#isDueForReview(Instant)}. */
     String DUE_NOTES_FILTER = """
             FROM Note note
             WHERE note.ownerId = :ownerId

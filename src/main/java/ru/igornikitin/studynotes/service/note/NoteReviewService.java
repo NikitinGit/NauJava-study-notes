@@ -1,5 +1,6 @@
 package ru.igornikitin.studynotes.service.note;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 
@@ -25,6 +26,7 @@ public class NoteReviewService {
     private final NoteRepository noteRepository;
     private final NoteReviewRepository noteReviewRepository;
     private final ReviewIntervalCalculator reviewIntervalCalculator;
+    private final Clock clock;
 
     /** Возвращает заметки владельца для режима «Вопрос — ответ». */
     public List<NoteReviewItemDto> findNotesForReview(Long ownerId) {
@@ -33,12 +35,12 @@ public class NoteReviewService {
 
     /** Возвращает заметки владельца, доступные для повторения на момент запроса. */
     public List<NoteReviewItemDto> findNotesDueForReview(Long ownerId) {
-        return noteRepository.findNotesDueForReview(ownerId, Instant.now());
+        return noteRepository.findNotesDueForReview(ownerId, clock.instant());
     }
 
     /** Возвращает число доступных для повторения заметок владельца без загрузки их содержимого. */
     public long countNotesDueForReview(Long ownerId) {
-        return noteRepository.countNotesDueForReview(ownerId, Instant.now());
+        return noteRepository.countNotesDueForReview(ownerId, clock.instant());
     }
 
     /** Возвращает статистику повторений владельца за всё время. */
@@ -59,11 +61,12 @@ public class NoteReviewService {
         }
         Note note = noteRepository.findForReviewByIdAndOwnerId(noteId, ownerId)
                 .orElseThrow(NoteNotFoundException::new);
-        if (!note.isDueForReview()) {
+        Instant answeredAt = clock.instant();
+        if (!note.isDueForReview(answeredAt)) {
             return;
         }
 
-        noteReviewRepository.save(NoteReview.record(noteId, remembered));
+        noteReviewRepository.save(NoteReview.record(noteId, remembered, answeredAt));
         List<ReviewResultDto> history = noteReviewRepository.findByNoteIdOrderByAnsweredAtAscIdAsc(noteId);
         note.scheduleNextReview(reviewIntervalCalculator.calculateNextReviewAt(history));
     }

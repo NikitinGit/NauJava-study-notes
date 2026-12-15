@@ -1,6 +1,7 @@
 package ru.igornikitin.studynotes.domain.note;
 
 import java.time.Instant;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -36,14 +37,14 @@ public class NoteReview extends AuditedEntity {
     }
 
     /** Фиксирует результат и время принятия ответа на сервере. */
-    public static NoteReview record(Long noteId, boolean remembered) {
+    public static NoteReview record(Long noteId, boolean remembered, Instant answeredAt) {
         if (noteId == null) {
             throw new IllegalArgumentException("Укажите заметку для повторения");
         }
         NoteReview review = new NoteReview();
         review.noteId = noteId;
         review.remembered = remembered;
-        review.answeredAt = Instant.now();
+        review.answeredAt = Objects.requireNonNull(answeredAt, "Укажите время ответа");
         return review;
     }
 }
