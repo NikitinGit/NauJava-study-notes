@@ -12,7 +12,6 @@ import jakarta.servlet.http.HttpSessionIdListener;
 import jakarta.servlet.http.HttpSessionListener;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -50,8 +49,7 @@ public class ReviewCountSubscriptions implements HttpSessionListener, HttpSessio
         return emitter;
     }
 
-    /** По расписанию запрашивает счётчик один раз для каждого подключённого пользователя. */
-    @Scheduled(cron = "${study-notes.review-count.cron}")
+    /** Получает счётчик один раз для каждого пользователя и отправляет его во все подключённые вкладки. */
     public void refreshReviewCounts() {
         subscriptions.stream()
                 .collect(Collectors.groupingBy(Subscription::ownerId))
