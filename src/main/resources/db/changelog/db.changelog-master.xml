@@ -11,4 +11,5 @@
     <include file="db/changelog/migrations/2026_12_13_000001_add_next_review_at_to_notes.sql"/>
     <include file="db/changelog/migrations/2026_12_14_000001_create_tags_and_note_tags.sql"/>
     <include file="db/changelog/migrations/2026_12_14_000002_add_user_role.sql"/>
+    <include file="db/changelog/migrations/2026_12_16_000001_move_next_review_at_after_content.sql"/>
 </databaseChangeLog>
