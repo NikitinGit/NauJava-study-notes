@@ -28,6 +28,13 @@ public class TagService {
         return tagRepository.findAllByOwnerIdOrderByNameAsc(ownerId);
     }
 
+    /** Проверяет фильтр, когда клиенту не нужен полный список тегов. */
+    public void requireOwnership(Long ownerId, Set<Long> tagIds) {
+        if (!tagIds.isEmpty() && tagRepository.countByOwnerIdAndIdIn(ownerId, tagIds) != tagIds.size()) {
+            throw new TagNotFoundException();
+        }
+    }
+
     /** Собирает фильтр из личных тегов и проверяет их принадлежность без дополнительных запросов. */
     public TagFilter getFilter(Long ownerId, Set<Long> selectedIds) {
         Map<Long, String> namesById = new LinkedHashMap<>();

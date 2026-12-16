@@ -37,6 +37,9 @@ public interface TagRepository extends Repository<Tag, Long> {
     /** Загружает выбранные теги владельца одним запросом для назначения заметке. */
     List<Tag> findAllByOwnerIdAndIdIn(Long ownerId, Collection<Long> tagIds);
 
+    /** Считает выбранные теги владельца без загрузки их названий. */
+    long countByOwnerIdAndIdIn(Long ownerId, Collection<Long> tagIds);
+
     /** Возвращает теги владельца в алфавитном порядке. */
     List<TagDto> findAllByOwnerIdOrderByNameAsc(Long ownerId);
 }

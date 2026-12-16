@@ -1,20 +1,21 @@
 package ru.igornikitin.studynotes.service.note;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ru.igornikitin.studynotes.domain.note.Note;
 import ru.igornikitin.studynotes.domain.tag.NoteTag;
 import ru.igornikitin.studynotes.domain.tag.Tag;
+import ru.igornikitin.studynotes.dto.Pagination;
 import ru.igornikitin.studynotes.dto.note.NoteForm;
 import ru.igornikitin.studynotes.dto.note.NoteListItemDto;
+import ru.igornikitin.studynotes.dto.note.NotePageDto;
 import ru.igornikitin.studynotes.repository.NoteRepository;
 import ru.igornikitin.studynotes.repository.NoteTagRepository;
 import ru.igornikitin.studynotes.service.tag.TagService;
@@ -29,24 +30,32 @@ public class NoteService {
     private final TagService tagService;
 
     /** Возвращает страницу заметок владельца со всеми выбранными тегами, начиная с новых. */
-    public Page<NoteListItemDto> findByOwnerAndTags(Long ownerId, Set<Long> tagIds, Pageable pageable) {
-        return noteRepository.findByOwnerAndTags(ownerId, tagIds, tagIds.size(), pageable);
+    public NotePageDto findByOwnerAndTags(Long ownerId, Set<Long> tagIds, int page) {
+        var pageable = Pagination.createPageRequest(page, NotePageDto.PAGE_SIZE);
+        var notes = noteRepository.findByOwnerAndTags(ownerId, tagIds, tagIds.size(), pageable);
+        return new NotePageDto(notes.getContent(), Pagination.from(notes));
     }
 
-    /** Сохраняет заметку и выбранные владельцем теги в одной транзакции. */
+    /** Возвращает заметку с тегами, если она принадлежит пользователю. */
+    public NoteListItemDto getById(Long noteId, Long ownerId) {
+        return noteRepository.findWithTagsByIdAndOwnerId(noteId, ownerId).orElseThrow(NoteNotFoundException::new);
+    }
+
+    /** Сохраняет заметку с тегами в одной транзакции и возвращает её идентификатор. */
     @Transactional
-    public void create(Long ownerId, NoteForm form) {
+    public Long create(Long ownerId, NoteForm form) {
         Note note = noteRepository.save(Note.create(ownerId, form.getTitle(), form.getContent()));
         updateTags(note, form, Set.of());
+        return note.getId();
     }
 
     /** Заполняет форму редактирования значениями из заметки владельца. */
     public NoteForm getEditForm(Long noteId, Long ownerId) {
-        Note note = getOwnedNote(noteId, ownerId);
+        NoteListItemDto note = getById(noteId, ownerId);
         NoteForm form = new NoteForm();
-        form.setTitle(note.getTitle());
-        form.setContent(note.getContent());
-        form.setTagIds(noteTagRepository.findTagIdsByOwnerIdAndNoteId(ownerId, noteId));
+        form.setTitle(note.title());
+        form.setContent(note.content());
+        form.setTagIds(new LinkedHashSet<>(note.tagIds()));
         return form;
     }
 

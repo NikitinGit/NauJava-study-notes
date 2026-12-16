@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import ru.igornikitin.studynotes.dto.Pagination;
 import ru.igornikitin.studynotes.dto.note.NoteForm;
 import ru.igornikitin.studynotes.dto.note.NoteListPosition;
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
@@ -38,9 +37,6 @@ public class NoteController {
     /** Шаблон подтверждения удаления заметки. */
     private static final String DELETE_NOTE_CONFIRMATION_VIEW = "notes/confirm-note-deletion";
 
-    /** Число заметок на одной странице списка. */
-    private static final int NOTES_PAGE_SIZE = 10;
-
     private final NoteService noteService;
     private final TagService tagService;
 
@@ -52,9 +48,8 @@ public class NoteController {
                             RedirectAttributes redirectAttributes) {
         Long ownerId = currentUser.getUserId();
         var tagFilter = tagService.getFilter(ownerId, tagIds);
-        var pageable = Pagination.createPageRequest(page, NOTES_PAGE_SIZE);
-        var notes = noteService.findByOwnerAndTags(ownerId, tagIds, pageable);
-        var pagination = Pagination.from(notes);
+        var notePage = noteService.findByOwnerAndTags(ownerId, tagIds, page);
+        var pagination = notePage.pagination();
 
         if (pagination.isPageOutOfBounds(page)) {
             // После удаления последней строки сохраняем уведомление при переходе на предыдущую страницу.
@@ -64,7 +59,7 @@ public class NoteController {
         }
 
         model.addAttribute("tagFilter", tagFilter);
-        model.addAttribute("notes", notes.getContent());
+        model.addAttribute("notes", notePage.notes());
         model.addAttribute("pagination", pagination);
         model.addAttribute("filteredListUrl", new NoteListPosition(1, tagIds).listUrl());
         return NOTE_LIST_VIEW;

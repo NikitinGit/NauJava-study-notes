@@ -22,6 +22,17 @@ import ru.igornikitin.studynotes.dto.note.ReviewCountDto;
 /** Хранение личных заметок и чтение по идентификатору владельца. */
 public interface NoteRepository extends Repository<Note, Long> {
 
+    /** Общая выборка для списка и отдельной заметки, включая заметки без тегов. */
+    String NOTE_WITH_TAGS_PROJECTION = """
+            SELECT NEW ru.igornikitin.studynotes.dto.note.NoteListItemDto(
+                note.id, note.title, note.content,
+                ARRAY_AGG(tag.id) WITHIN GROUP (ORDER BY tag.name) FILTER (WHERE tag.id IS NOT NULL)
+            )
+            FROM Note note
+            LEFT JOIN NoteTag noteTag ON noteTag.noteId = note.id AND noteTag.ownerId = note.ownerId
+            LEFT JOIN Tag tag ON tag.id = noteTag.tagId AND tag.ownerId = noteTag.ownerId
+            """;
+
     /** Заголовок и текст карточки для обоих режимов повторения. */
     String REVIEW_ITEM_PROJECTION = """
             SELECT NEW ru.igornikitin.studynotes.dto.note.NoteReviewItemDto(
@@ -99,16 +110,16 @@ public interface NoteRepository extends Repository<Note, Long> {
     /** Проверяет, есть ли у владельца заметка с указанным идентификатором. */
     boolean existsByIdAndOwnerId(Long id, Long ownerId);
 
+    /** Загружает заметку владельца и её теги за один запрос. */
+    @Query(NOTE_WITH_TAGS_PROJECTION + """
+            WHERE note.id = :noteId AND note.ownerId = :ownerId
+            GROUP BY note.id, note.title, note.content
+            """)
+    Optional<NoteListItemDto> findWithTagsByIdAndOwnerId(@Param("noteId") Long noteId,
+                                                        @Param("ownerId") Long ownerId);
+
     /** Возвращает страницу подходящих заметок со всеми их тегами по алфавиту. */
-    @Query(value = """
-            SELECT NEW ru.igornikitin.studynotes.dto.note.NoteListItemDto(
-                note.id, note.title, note.content,
-                ARRAY_AGG(tag.id) WITHIN GROUP (ORDER BY tag.name) FILTER (WHERE tag.id IS NOT NULL)
-            )
-            FROM Note note
-            LEFT JOIN NoteTag noteTag ON noteTag.noteId = note.id AND noteTag.ownerId = note.ownerId
-            LEFT JOIN Tag tag ON tag.id = noteTag.tagId AND tag.ownerId = noteTag.ownerId
-            """ + OWNER_AND_TAGS_FILTER + """
+    @Query(value = NOTE_WITH_TAGS_PROJECTION + OWNER_AND_TAGS_FILTER + """
             GROUP BY note.id, note.title, note.content
             ORDER BY note.id DESC
             """, countQuery = "SELECT COUNT(note) FROM Note note " + OWNER_AND_TAGS_FILTER)

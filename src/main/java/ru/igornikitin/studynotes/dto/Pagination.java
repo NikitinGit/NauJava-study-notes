@@ -28,8 +28,9 @@ public record Pagination(int currentPage, int totalPages, long firstItem, long l
     /** Переводит номер страницы и смещение Spring Data в значения для пользователя. */
     public static Pagination from(Page<?> page) {
         long offset = page.getPageable().getOffset();
-        return new Pagination(page.getNumber() + 1, page.getTotalPages(),
-                page.isEmpty() ? 0 : offset + 1, offset + page.getNumberOfElements(), page.getTotalElements());
+        long firstItem = page.isEmpty() ? 0 : offset + 1;
+        long lastItem = page.isEmpty() ? 0 : offset + page.getNumberOfElements();
+        return new Pagination(page.getNumber() + 1, page.getTotalPages(), firstItem, lastItem, page.getTotalElements());
     }
 
     /** Проверяет, выходит ли запрошенный номер за границы списка. */
