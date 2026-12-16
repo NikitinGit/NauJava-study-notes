@@ -24,6 +24,12 @@ public class RegistrationController {
 
     private final RegistrationService registrationService;
 
+    /** Передаёт форме минимальную длину нового пароля в символах. */
+    @ModelAttribute("minPasswordLength")
+    public int minPasswordLength() {
+        return RegistrationForm.MIN_PASSWORD_LENGTH;
+    }
+
     /** Передаёт форме ограничение BCrypt на размер пароля в UTF-8. */
     @ModelAttribute("maxPasswordBytes")
     public int maxPasswordBytes() {
