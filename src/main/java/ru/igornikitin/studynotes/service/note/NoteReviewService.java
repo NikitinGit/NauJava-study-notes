@@ -56,8 +56,12 @@ public class NoteReviewService {
         // GROUP BY пропускает владельцев, у которых нет доступных для повторения заметок.
         Map<Long, Long> countsByOwner = HashMap.newHashMap(ownerIds.size());
         ownerIds.forEach(ownerId -> countsByOwner.put(ownerId, 0L));
-        for (ReviewCountDto result : noteRepository.countNotesDueForReviewByOwners(ownerIds, clock.instant())) {
-            countsByOwner.put(result.ownerId(), result.count());
+
+        List<ReviewCountDto> reviewCounts =
+                noteRepository.countNotesDueForReviewByOwners(ownerIds, clock.instant());
+
+        for (ReviewCountDto reviewCount : reviewCounts) {
+            countsByOwner.put(reviewCount.ownerId(), reviewCount.count());
         }
         return countsByOwner;
     }
