@@ -1,12 +1,12 @@
-/** Загружает актуальную очередь по нажатию на колокольчик и принимает ответы внутри окна. */
-export function setupReviewQueue(counter, countValue, dialog) {
+/** Загружает актуальную очередь при открытии окна и принимает ответы внутри него. */
+export function setupReviewQueue(queueButtons, updateReviewCount, dialog) {
     const cards = dialog.querySelector('.review-queue-cards');
     const message = dialog.querySelector('.review-queue-message');
     let pendingLoad;
 
     function updateQueueSize() {
         const remaining = cards.childElementCount;
-        countValue.textContent = String(remaining);
+        updateReviewCount(remaining);
         message.textContent = remaining === 0 ? message.dataset.empty : '';
     }
 
@@ -57,7 +57,10 @@ export function setupReviewQueue(counter, countValue, dialog) {
         }
     }
 
-    counter.addEventListener('click', openQueue);
+    for (const button of queueButtons) {
+        button.addEventListener('click', openQueue);
+        button.hidden = false;
+    }
     cards.addEventListener('submit', submitReview);
     dialog.addEventListener('close', () => {
         pendingLoad.abort();

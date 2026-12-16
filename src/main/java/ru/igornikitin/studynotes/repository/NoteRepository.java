@@ -107,6 +107,9 @@ public interface NoteRepository extends Repository<Note, Long> {
     @Query("DELETE FROM Note note WHERE note.id = :noteId AND note.ownerId = :ownerId")
     int deleteByIdAndOwnerId(@Param("noteId") Long noteId, @Param("ownerId") Long ownerId);
 
+    /** Проверяет наличие заметок у владельца без загрузки их содержимого. */
+    boolean existsByOwnerId(Long ownerId);
+
     /** Проверяет, есть ли у владельца заметка с указанным идентификатором. */
     boolean existsByIdAndOwnerId(Long id, Long ownerId);
 

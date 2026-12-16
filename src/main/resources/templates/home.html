@@ -4,26 +4,194 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="'NauJava | ' + #{registration.home}">NauJava | Учебные заметки</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
     <link rel="stylesheet" th:href="@{/home.css}">
-    <link rel="stylesheet" th:if="${login != null}" th:href="@{/review-count.css}">
-    <link rel="stylesheet" th:if="${login != null}" th:href="@{/note-review.css}">
+    <script th:if="${login == null}" type="module" th:src="@{/home-examples.js}"></script>
+    <th:block th:if="${login != null}">
+        <link rel="stylesheet" th:href="@{/navigation.css}">
+        <link rel="stylesheet" th:href="@{/review-count.css}">
+        <link rel="stylesheet" th:href="@{/note-review.css}">
+        <link rel="stylesheet" th:href="@{/home-dashboard.css}">
+        <script type="module" th:src="@{/home-dashboard.js}"></script>
+    </th:block>
 </head>
 <body>
-    <main>
-        <h1 th:text="#{registration.home}">Учебные заметки</h1>
-        <th:block th:if="${login == null}">
-            <a th:href="@{/login}" th:text="#{auth.signIn}">Войти</a>
-            <a th:href="@{/registration}" th:text="#{registration.submit}">Зарегистрироваться</a>
-        </th:block>
-        <th:block th:if="${login != null}">
-            <span th:text="#{auth.signedInAs(${login})}"></span>
+<header>
+    <div class="wrap bar">
+        <a class="brand" th:href="@{/}">
+            <img th:src="@{/study-notes.svg}" alt="">
+            <span th:text="#{registration.home}">Учебные заметки</span>
+        </a>
+        <a th:if="${login == null}" class="btn outline" th:href="@{/login}">
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#login}"/></svg>
+            <span th:text="#{auth.signIn}">Войти</span>
+        </a>
+        <div th:if="${login != null}" class="account">
+            <a th:if="${canViewMonitoring}" class="monitoring" th:href="@{/monitoring}" th:title="#{monitoring.title}">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#monitoring}"/></svg>
+                <span th:text="#{monitoring.title}">Мониторинг</span>
+            </a>
             <th:block th:replace="~{fragments/review-count :: counter}"></th:block>
-            <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
-            <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
-            <a th:href="@{/notes/review/statistics}" th:text="#{note.statistics.title}">Статистика</a>
-            <a th:if="${canViewMonitoring}" th:href="@{/monitoring}" th:text="#{monitoring.title}">Мониторинг</a>
+            <span class="identity" th:title="#{auth.signedInAs(${login})}">
+                <span class="avatar" aria-hidden="true" th:text="${login.substring(0, login.offsetByCodePoints(0, 1))}"></span>
+                <bdi th:text="${login}"></bdi>
+            </span>
             <form th:replace="~{fragments/navigation :: logout}"></form>
-        </th:block>
-    </main>
+        </div>
+    </div>
+</header>
+<main class="wrap" th:if="${login == null}">
+    <section class="hero">
+        <div class="intro">
+            <h1>
+                <th:block th:text="#{home.write}">Пишите заметки.</th:block><br>
+                <span>
+                    <th:block th:text="#{home.practice}">Проверяйте себя.</th:block>
+                    <svg class="underline" aria-hidden="true" viewBox="0 0 190 20">
+                        <path fill="#f9c854" d="M2 12Q66-3 141 3c18 1 46 5 48 10 1 3-3 3-9 3C117 8 65 11 6 19c-5 0-8-5-4-7Z"/>
+                    </svg>
+                </span>
+            </h1>
+            <p th:text="#{home.description}"></p>
+            <a class="btn primary" th:href="@{/registration}">
+                <span th:text="#{home.createAccount}">Создать аккаунт</span>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            </a>
+        </div>
+        <section class="deck" th:aria-label="#{home.examples.title}">
+            <div class="dots"></div>
+            <svg aria-hidden="true" class="spark" viewBox="0 0 82 76" fill="none" stroke="#e9a42f"
+                 stroke-width="5" stroke-linecap="round">
+                <path d="M10 33Q12 18 20 4M29 46q12-16 29-25M42 62q15-4 31-1"/>
+            </svg>
+            <svg aria-hidden="true" class="flourish" viewBox="0 0 129 86" fill="none" stroke="#458969"
+                 stroke-width="2.75" stroke-linecap="round">
+                <path d="M2 67C34 76 84 62 71 39 57 18 30 65 66 72c21 4 44-15 50-49"/>
+                <path d="m104 37 13-16 8 21" stroke-linejoin="round"/>
+            </svg>
+            <div class="sheet">
+                <div class="example-heading">
+                    <span class="topic">
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#code}"/></svg>
+                        Java
+                    </span>
+                    <span class="pager"></span>
+                </div>
+                <div class="prompt" aria-live="polite">
+                    <article th:each="topic, example : ${ {'hashCode', 'set', 'finally'} }" th:hidden="${!example.first}"
+                             th:data-position="#{home.examples.position(${example.count}, ${example.size})}">
+                        <h2 th:text="${#messages.msg('home.examples.' + topic + '.question')}"></h2>
+                        <p hidden th:id="|answer-${topic}|"
+                           th:text="${#messages.msg('home.examples.' + topic + '.answer')}"></p>
+                    </article>
+                </div>
+                <div class="controls" hidden>
+                    <button type="button" class="btn show-answer" aria-expanded="false">
+                        <svg class="icon" aria-hidden="true">
+                            <use class="when-hidden" th:href="@{/home-icons.svg#eye}"/>
+                            <use class="when-visible" th:href="@{/home-icons.svg#hide}"/>
+                        </svg>
+                        <span class="when-hidden" th:text="#{home.examples.show}">Показать ответ</span>
+                        <span class="when-visible" th:text="#{home.examples.hide}">Скрыть ответ</span>
+                    </button>
+                    <div class="example-navigation">
+                        <button type="button" class="round" id="previous-example" th:aria-label="#{home.examples.previous}">
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#left}"/></svg>
+                        </button>
+                        <button type="button" class="round" id="next-example" th:aria-label="#{home.examples.next}">
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#next}"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+    <section class="features" th:aria-label="#{home.features}">
+        <div class="feature">
+            <span class="stamp"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#tag}"/></svg></span>
+            <div>
+                <h2 th:text="#{home.tags.title}">Заметки с тегами</h2>
+                <p th:text="#{home.tags.description}"></p>
+            </div>
+        </div>
+        <div class="feature">
+            <span class="stamp gold"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#time}"/></svg></span>
+            <div>
+                <h2 th:text="#{home.intervals.title}">Интервальные повторения</h2>
+                <p th:text="#{home.intervals.description}"></p>
+            </div>
+        </div>
+        <div class="feature">
+            <span class="stamp sky"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#stat}"/></svg></span>
+            <div>
+                <h2 th:text="#{note.statistics.title}">Статистика</h2>
+                <p th:text="#{home.statistics.description}"></p>
+            </div>
+        </div>
+    </section>
+</main>
+<main class="wrap dashboard" th:if="${login != null}">
+    <div class="heading">
+        <h1 th:text="#{home.study.title}">Мои занятия</h1>
+        <a class="btn primary" id="new-note" th:href="@{/notes/new}" th:hidden="${!hasNotes}">
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#plus}"/></svg>
+            <span th:text="#{note.new}">Новая заметка</span>
+        </a>
+    </div>
+    <section class="recall">
+        <div>
+            <div class="date">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#time}"/></svg>
+                <span id="study-date" th:text="#{home.study.today}">Сегодня</span>
+            </div>
+            <div id="first-note" th:hidden="${hasNotes}">
+                <h2 th:text="#{home.study.empty}"></h2>
+                <a class="btn warm" th:href="@{/notes/new}">
+                    <span th:text="#{home.study.write}">Написать заметку</span>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+                </a>
+            </div>
+            <div id="due-cards" th:hidden="${!hasNotes}">
+                <h2>
+                    <span id="card-count" th:data-one="#{home.study.card.one}" th:data-few="#{home.study.card.few}"
+                          th:data-other="#{home.study.card.other}" th:text="#{home.study.cards}"></span>
+                    <span th:text="#{home.study.due}">к повторению</span>
+                </h2>
+                <button type="button" class="btn warm" aria-controls="review-queue" aria-haspopup="dialog" hidden>
+                    <span th:text="#{home.study.start}">Начать повторение</span>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+                </button>
+            </div>
+            <div id="review-complete" hidden>
+                <h2 th:text="#{home.study.done}"></h2>
+                <a class="btn warm" th:href="@{/notes/review/statistics}">
+                    <span th:text="#{home.study.results}">Открыть статистику</span>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+                </a>
+            </div>
+        </div>
+        <img class="study-art" alt="" th:src="@{/study-cards.svg}">
+    </section>
+    <nav class="quick" th:aria-label="#{home.sections}">
+        <a class="shortcut" th:href="@{/notes}">
+            <span class="stamp"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#notes}"/></svg></span>
+            <strong th:text="#{note.list.title}">Мои заметки</strong>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            <span th:text="#{home.sections.notes}"></span>
+        </a>
+        <a class="shortcut" th:href="@{/notes/review}">
+            <span class="stamp gold"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg></span>
+            <strong th:text="#{note.review.title}">Вопрос и ответ</strong>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            <span th:text="#{home.sections.review}"></span>
+        </a>
+        <a class="shortcut" th:href="@{/notes/review/statistics}">
+            <span class="stamp sky"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#stat}"/></svg></span>
+            <strong th:text="#{note.statistics.title}">Статистика</strong>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            <span th:text="#{home.sections.statistics}"></span>
+        </a>
+    </nav>
+</main>
 </body>
 </html>

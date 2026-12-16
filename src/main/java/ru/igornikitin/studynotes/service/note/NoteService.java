@@ -29,6 +29,11 @@ public class NoteService {
     private final NoteTagRepository noteTagRepository;
     private final TagService tagService;
 
+    /** Отличает пустой список заметок от временно пустой очереди повторений. */
+    public boolean hasNotes(Long ownerId) {
+        return noteRepository.existsByOwnerId(ownerId);
+    }
+
     /** Возвращает страницу заметок владельца со всеми выбранными тегами, начиная с новых. */
     public NotePageDto findByOwnerAndTags(Long ownerId, Set<Long> tagIds, int page) {
         var pageable = Pagination.createPageRequest(page, NotePageDto.PAGE_SIZE);
