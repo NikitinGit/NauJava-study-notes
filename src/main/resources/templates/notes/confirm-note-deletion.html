@@ -10,8 +10,10 @@
 <body>
 <main class="note-deletion-confirmation">
     <h1 th:text="${confirmationQuestion}">Удалить заметку?</h1>
-    <form method="post" th:action="@{/notes/{noteId}/delete(noteId=${noteId})}">
-        <a th:href="@{/notes}" th:text="#{note.delete.cancel}">Отмена</a>
+    <form method="post"
+          th:action="@{/notes/{noteId}/delete(noteId=${noteId},page=${listPosition.page},
+                      filterTagIds=${listPosition.filterTagIds})}">
+        <a th:href="@{${listPosition.listUrl()}}" th:text="#{note.delete.cancel}">Отмена</a>
         <button type="submit" th:text="#{note.delete}">Удалить</button>
     </form>
 </main>

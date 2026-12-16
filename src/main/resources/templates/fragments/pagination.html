@@ -1,0 +1,21 @@
+<nav xmlns:th="http://www.thymeleaf.org" th:fragment="pagination(pagination, baseUrl)"
+     class="pagination" th:if="${pagination.totalPages > 1}" th:aria-label="#{pagination.title}"
+     th:with="current=${pagination.currentPage}, numbers=${pagination.pageNumbers()}">
+    <span class="pagination-range"
+          th:text="${pagination.firstItem == pagination.lastItem}
+                    ? #{pagination.single(${pagination.lastItem},${pagination.totalItems})}
+                    : #{pagination.range(${pagination.firstItem},${pagination.lastItem},${pagination.totalItems})}"></span>
+    <a rel="prev" th:if="${current > 1}" th:href="@{${baseUrl}(page=${current - 1})}"
+       th:text="#{pagination.previous}">Назад</a>
+    <div class="pagination-pages">
+        <th:block th:each="number, step : ${numbers}">
+            <span th:if="${!step.first and number > numbers[step.index - 1] + 1}" aria-hidden="true">…</span>
+            <span th:if="${number == current}" aria-current="page" th:text="${number}"
+                  th:aria-label="#{pagination.page(${number})}"></span>
+            <a th:unless="${number == current}" th:href="@{${baseUrl}(page=${number})}" th:text="${number}"
+               th:aria-label="#{pagination.page(${number})}"></a>
+        </th:block>
+    </div>
+    <a rel="next" th:if="${current < pagination.totalPages}" th:href="@{${baseUrl}(page=${current + 1})}"
+       th:text="#{pagination.next}">Далее</a>
+</nav>

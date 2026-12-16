@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -31,6 +33,23 @@ public interface NoteRepository extends Repository<Note, Long> {
     String DUE_NOTES_FILTER = """
             FROM Note note
             WHERE (note.nextReviewAt IS NULL OR note.nextReviewAt <= :now)
+            """;
+
+    /**
+     * Общий фильтр для выборки и подсчёта заметок владельца.
+     * Заметка должна содержать все выбранные теги.
+     * Ограничение UNIQUE (note_id, tag_id) позволяет считать
+     * совпадения без DISTINCT.
+     */
+    String OWNER_AND_TAGS_FILTER = """
+            WHERE note.ownerId = :ownerId
+              AND (:tagCount = 0 OR note.id IN (
+                  SELECT matchingNoteTag.noteId
+                  FROM NoteTag matchingNoteTag
+                  WHERE matchingNoteTag.ownerId = :ownerId AND matchingNoteTag.tagId IN :tagIds
+                  GROUP BY matchingNoteTag.noteId
+                  HAVING COUNT(matchingNoteTag.tagId) = :tagCount
+              ))
             """;
 
     /** Сохраняет новую или отредактированную заметку. */
@@ -80,11 +99,8 @@ public interface NoteRepository extends Repository<Note, Long> {
     /** Проверяет, есть ли у владельца заметка с указанным идентификатором. */
     boolean existsByIdAndOwnerId(Long id, Long ownerId);
 
-    /**
-     * Считает только совпавшие теги, а в список включает все теги заметки по алфавиту.
-     * Каждая пара заметки и тега уникальна, поэтому число совпадений должно равняться размеру фильтра.
-     */
-    @Query("""
+    /** Возвращает страницу подходящих заметок со всеми их тегами по алфавиту. */
+    @Query(value = """
             SELECT NEW ru.igornikitin.studynotes.dto.note.NoteListItemDto(
                 note.id, note.title, note.content,
                 ARRAY_AGG(tag.id) WITHIN GROUP (ORDER BY tag.name) FILTER (WHERE tag.id IS NOT NULL)
@@ -92,11 +108,10 @@ public interface NoteRepository extends Repository<Note, Long> {
             FROM Note note
             LEFT JOIN NoteTag noteTag ON noteTag.noteId = note.id AND noteTag.ownerId = note.ownerId
             LEFT JOIN Tag tag ON tag.id = noteTag.tagId AND tag.ownerId = noteTag.ownerId
-            WHERE note.ownerId = :ownerId
+            """ + OWNER_AND_TAGS_FILTER + """
             GROUP BY note.id, note.title, note.content
-            HAVING COUNT(tag.id) FILTER (WHERE tag.id IN :tagIds) = :tagCount
             ORDER BY note.id DESC
-            """)
-    List<NoteListItemDto> findByOwnerAndTags(@Param("ownerId") Long ownerId, @Param("tagIds") Set<Long> tagIds,
-                                            @Param("tagCount") long tagCount);
+            """, countQuery = "SELECT COUNT(note) FROM Note note " + OWNER_AND_TAGS_FILTER)
+    Page<NoteListItemDto> findByOwnerAndTags(@Param("ownerId") Long ownerId, @Param("tagIds") Set<Long> tagIds,
+                                            @Param("tagCount") long tagCount, Pageable pageable);
 }

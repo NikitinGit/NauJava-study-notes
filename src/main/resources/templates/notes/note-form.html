@@ -11,10 +11,11 @@
 </head>
 <body>
 <main>
-    <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
+    <a th:href="${noteId == null} ? @{/notes} : @{${listPosition.listUrl()}}" th:text="#{note.list.title}">Мои заметки</a>
     <h1 th:text="${formTitle}">Новая заметка</h1>
     <form method="post" th:object="${form}" novalidate
-          th:action="${noteId == null} ? @{/notes} : @{/notes/{noteId}/edit(noteId=${noteId})}">
+          th:action="${noteId == null} ? @{/notes} : @{/notes/{noteId}/edit(noteId=${noteId},
+                    page=${listPosition.page},filterTagIds=${listPosition.filterTagIds})}">
         <div>
             <label for="title" th:text="#{note.title}">Заголовок</label>
             <input type="text" th:field="*{title}" required

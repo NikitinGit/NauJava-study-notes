@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,9 +28,9 @@ public class NoteService {
     private final NoteTagRepository noteTagRepository;
     private final TagService tagService;
 
-    /** Отбирает заметки владельца по всем выбранным тегам, начиная с последней добавленной. */
-    public List<NoteListItemDto> findByOwnerAndTags(Long ownerId, Set<Long> tagIds) {
-        return noteRepository.findByOwnerAndTags(ownerId, tagIds, tagIds.size());
+    /** Возвращает страницу заметок владельца со всеми выбранными тегами, начиная с новых. */
+    public Page<NoteListItemDto> findByOwnerAndTags(Long ownerId, Set<Long> tagIds, Pageable pageable) {
+        return noteRepository.findByOwnerAndTags(ownerId, tagIds, tagIds.size(), pageable);
     }
 
     /** Сохраняет заметку и выбранные владельцем теги в одной транзакции. */
