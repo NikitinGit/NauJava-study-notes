@@ -9,6 +9,10 @@
 </head>
 <body>
 <main class="note-deletion-confirmation">
+    <nav class="page-navigation">
+        <a th:href="@{${listPosition.listUrl()}}" th:text="#{note.list.title}">Мои заметки</a>
+        <form th:replace="~{fragments/navigation :: logout}"></form>
+    </nav>
     <h1 th:text="${confirmationQuestion}">Удалить заметку?</h1>
     <form method="post"
           th:action="@{/notes/{noteId}/delete(noteId=${noteId},page=${listPosition.page},

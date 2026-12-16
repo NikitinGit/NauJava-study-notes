@@ -16,6 +16,13 @@ nav {
     flex-wrap: wrap;
 }
 
+.statistics-links {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+
 .review-summary {
     display: grid;
     grid-template-columns: auto 1fr;

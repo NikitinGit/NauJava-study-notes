@@ -1,0 +1,64 @@
+.page-navigation,
+.review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.page-navigation > .logout-form,
+.review-actions {
+    margin-inline-start: auto;
+}
+
+.logout-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: auto;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid #b8c8bf;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: #235b49;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    border-color: currentColor;
+    background: #e7f1eb;
+}
+
+.logout-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+@media (max-width: 32rem) {
+    .page-navigation,
+    .review-actions {
+        column-gap: 0.5rem;
+    }
+
+    .page-navigation {
+        font-size: 0.9375rem;
+    }
+
+    .logout-button {
+        padding-inline: 0.5rem;
+    }
+
+    .review-actions .review-count-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

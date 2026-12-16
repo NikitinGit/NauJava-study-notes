@@ -83,7 +83,17 @@
     }
 
     .note-review-page a,
-    .review-queue a {
+    .review-queue a,
+    .note-review-page .logout-button {
         color: #98d9c4;
+    }
+
+    .note-review-page .logout-button {
+        border-color: #52635b;
+    }
+
+    .note-review-page .logout-button:hover {
+        background: #2c403a;
+        border-color: currentColor;
     }
 }

@@ -11,9 +11,9 @@
 </head>
 <body>
 <main>
-    <div class="note-navigation">
+    <div class="page-navigation">
         <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
-        <th:block th:replace="~{fragments/review-count :: counter}"></th:block>
+        <div th:replace="~{fragments/navigation :: reviewActions}"></div>
     </div>
     <header>
         <h1 th:text="#{note.review.title}">Вопрос и ответ</h1>

@@ -19,6 +19,7 @@
         <p th:case="*" th:text="#{error.generic}"></p>
     </div>
     <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
+    <form th:replace="~{fragments/navigation :: logout}"></form>
 </main>
 </body>
 </html>

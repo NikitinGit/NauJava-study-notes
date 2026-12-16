@@ -1,7 +1,7 @@
 <th:block xmlns:th="http://www.thymeleaf.org" th:fragment="counter">
     <button type="button" class="review-count" aria-haspopup="dialog" aria-controls="review-queue"
             aria-live="polite" aria-atomic="true" th:data-review-count-stream="@{/notes/review/count/stream}">
-        <span th:text="#{note.review.dueCount}">К повторению</span>
+        <span class="review-count-label" th:text="#{note.review.dueCount}">К повторению</span>
         <span class="review-count-bell">
             <svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">

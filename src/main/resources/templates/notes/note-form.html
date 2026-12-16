@@ -11,7 +11,10 @@
 </head>
 <body>
 <main>
-    <a th:href="${noteId == null} ? @{/notes} : @{${listPosition.listUrl()}}" th:text="#{note.list.title}">Мои заметки</a>
+    <nav class="page-navigation">
+        <a th:href="${noteId == null} ? @{/notes} : @{${listPosition.listUrl()}}" th:text="#{note.list.title}">Мои заметки</a>
+        <form th:replace="~{fragments/navigation :: logout}"></form>
+    </nav>
     <h1 th:text="${formTitle}">Новая заметка</h1>
     <form method="post" th:object="${form}" novalidate
           th:action="${noteId == null} ? @{/notes} : @{/notes/{noteId}/edit(noteId=${noteId},

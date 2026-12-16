@@ -10,11 +10,14 @@
 <main>
     <section th:if="${registered == true}">
         <h1 th:text="#{registration.success}">Учётная запись создана</h1>
-        <a th:href="@{/login}" th:text="#{auth.signIn}">Войти</a>
-        <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
+        <nav class="page-navigation">
+            <a th:href="@{/login}" th:text="#{auth.signIn}">Войти</a>
+            <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
+            <form th:replace="~{fragments/navigation :: logout}"></form>
+        </nav>
     </section>
     <section th:unless="${registered == true}">
-        <a th:href="@{/}" th:text="#{registration.home}">Учебные заметки</a>
+        <nav th:replace="~{fragments/navigation :: authNavigation}"></nav>
         <h1 th:text="#{registration.title}">Регистрация</h1>
         <form method="post" th:action="@{/registration}" th:object="${form}" novalidate>
             <div>

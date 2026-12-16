@@ -22,9 +22,7 @@
             <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
             <a th:href="@{/notes/review/statistics}" th:text="#{note.statistics.title}">Статистика</a>
             <a th:if="${canViewMonitoring}" th:href="@{/monitoring}" th:text="#{monitoring.title}">Мониторинг</a>
-            <form method="post" th:action="@{/logout}">
-                <button type="submit" th:text="#{auth.signOut}">Выйти</button>
-            </form>
+            <form th:replace="~{fragments/navigation :: logout}"></form>
         </th:block>
     </main>
 </body>

@@ -10,9 +10,12 @@
 </head>
 <body>
 <main th:with="hasAnswers=${statistics.totalAnswers > 0}, successRate=${statistics.successRate()}">
-    <nav>
-        <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
-        <a th:href="@{/notes/review}" th:text="#{note.review.title}">Вопрос и ответ</a>
+    <nav class="page-navigation">
+        <div class="statistics-links">
+            <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
+            <a th:href="@{/notes/review}" th:text="#{note.review.title}">Вопрос и ответ</a>
+        </div>
+        <form th:replace="~{fragments/navigation :: logout}"></form>
     </nav>
     <h1 th:text="#{note.statistics.heading}">Статистика повторений</h1>
     <div class="review-summary">

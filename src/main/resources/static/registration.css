@@ -1,3 +1,5 @@
+@import url("navigation.css");
+
 :root {
     font-family: Inter, system-ui, sans-serif;
     color: #202f34;
@@ -75,7 +77,7 @@ button {
     overflow-wrap: anywhere;
 }
 
-.note-deletion-confirmation button {
+.note-deletion-confirmation > form button {
     background-color: #a22e20;
 }
 
