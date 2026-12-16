@@ -15,5 +15,26 @@ services:
       timeout: 3s
       retries: 20
 
+  app:
+    build: .
+    image: naujava-study-notes:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/naujava_study_notes
+      STUDY_NOTES_DB_PASSWORD: ${STUDY_NOTES_DB_PASSWORD:?Set STUDY_NOTES_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - javamelody:/app/.javamelody
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 6
+
 volumes:
   pgdata: {}
+  javamelody: {}
