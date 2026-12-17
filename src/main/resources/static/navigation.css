@@ -1,13 +1,11 @@
-.page-navigation,
-.review-actions {
+.page-navigation {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 1rem;
 }
 
-.page-navigation > .logout-form,
-.review-actions {
+.page-navigation > .logout-form {
     margin-inline-start: auto;
 }
 
@@ -40,25 +38,12 @@
 }
 
 @media (max-width: 32rem) {
-    .page-navigation,
-    .review-actions {
-        column-gap: 0.5rem;
-    }
-
     .page-navigation {
+        column-gap: 0.5rem;
         font-size: 0.9375rem;
     }
 
     .logout-button {
         padding-inline: 0.5rem;
-    }
-
-    .review-actions .review-count-label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
     }
 }

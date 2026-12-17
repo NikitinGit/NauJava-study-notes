@@ -3,6 +3,8 @@
     <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
     <symbol id="left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
     <symbol id="next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="repeat" viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 9.5a8.5 8.5 0 1 1 0 5.5"/></symbol>
     <symbol id="login" viewBox="0 0 24 24"><path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5"/></symbol>
     <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
     <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c4.9-9 15.1-9 20 0-4.9 9-15.1 9-20 0z"/><circle cx="12" cy="12" r="3"/></symbol>

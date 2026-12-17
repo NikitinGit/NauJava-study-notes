@@ -1,41 +1,9 @@
-.heading h1,
-.note-list-actions,
-.note-list-actions a,
 .tag-filter-controls,
 .tag-search {
     display: flex;
     align-items: center;
 }
 
-.heading h1 {
-    gap: 0.75rem;
-}
-
-.note-count {
-    padding: 0.3rem 0.7rem;
-    border-radius: 1rem;
-    background: var(--mint);
-    color: var(--green);
-    font-size: 1rem;
-    font-weight: 650;
-    letter-spacing: normal;
-    font-variant-numeric: tabular-nums;
-}
-
-.note-list-actions {
-    margin-inline: auto 1rem;
-    gap: clamp(1rem, 2vw, 2rem);
-    color: var(--green);
-    font-size: 0.9375rem;
-    font-weight: 570;
-}
-
-.note-list-actions a {
-    gap: 0.5rem;
-    min-height: 2.5rem;
-}
-
-.note-list-actions a:hover,
 .tag-filter-controls a:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
@@ -302,12 +270,6 @@ main > [role="status"] {
 }
 
 @media (max-width: 1050px) {
-    .note-list-actions {
-        margin-inline-end: 0;
-        gap: 1rem;
-        font-size: 0.875rem;
-    }
-
     .tag-filter {
         padding-inline-end: 1.75rem;
         background-image: none;
@@ -321,16 +283,6 @@ main > [role="status"] {
 }
 
 @media (max-width: 810px) {
-    .heading {
-        flex-wrap: wrap;
-    }
-
-    .note-list-actions {
-        order: 1;
-        flex-basis: 100%;
-        gap: 1.5rem;
-    }
-
     .tag-filter,
     .note-list,
     .empty-notes {
@@ -411,20 +363,6 @@ main > [role="status"] {
 }
 
 @media (max-width: 540px) {
-    .heading h1 {
-        gap: 0.4rem;
-    }
-
-    .note-count {
-        font-size: 0.8125rem;
-        padding: 0.25rem 0.5rem;
-    }
-
-    .note-list-actions {
-        justify-content: space-between;
-        gap: 0.4rem;
-    }
-
     .tag-filter-controls,
     .tag-filter-options .tag-link {
         font-size: 0.8125rem;
@@ -440,14 +378,6 @@ main > [role="status"] {
 }
 
 @media (max-width: 370px) {
-    .heading .btn svg {
-        display: none;
-    }
-
-    .note-list-actions {
-        font-size: 0.8125rem;
-    }
-
     .tag-filter {
         padding-inline: 0.875rem;
     }

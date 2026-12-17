@@ -42,9 +42,30 @@
         </button>
     </form>
 
-    <div th:fragment="reviewActions" class="review-actions">
-        <th:block th:replace="~{fragments/review-count :: counter}"></th:block>
-        <form th:replace="~{fragments/navigation :: logout}"></form>
+    <div th:fragment="notesHeading(total, reviewMode)" class="heading notes-heading">
+        <h1 id="notes-heading">
+            <span th:text="${reviewMode} ? #{note.review.title} : #{note.list.title}"></span>
+            <span class="note-count" th:text="${total}"
+                  th:title="${reviewMode} ? #{note.review.count(${total})} : #{note.list.count(${total})}"></span>
+        </h1>
+        <nav class="note-list-actions" th:aria-label="#{home.sections}">
+            <a th:if="${reviewMode}" th:href="@{/notes}">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#notes}"/></svg>
+                <span th:text="#{note.list.title}">Мои заметки</span>
+            </a>
+            <a th:unless="${reviewMode}" th:href="@{/notes/review}">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg>
+                <span th:text="#{note.review.title}">Вопрос и ответ</span>
+            </a>
+            <a th:href="@{/notes/review/statistics}">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#stat}"/></svg>
+                <span th:text="#{note.statistics.title}">Статистика</span>
+            </a>
+        </nav>
+        <a class="btn primary" th:href="@{/notes/new}">
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#plus}"/></svg>
+            <span th:text="#{note.new}">Новая заметка</span>
+        </a>
     </div>
 
     <nav th:fragment="authNavigation" class="page-navigation">

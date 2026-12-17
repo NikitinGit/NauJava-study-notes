@@ -14,27 +14,7 @@
 <body>
 <header th:replace="~{fragments/navigation :: siteHeader}"></header>
 <main class="wrap dashboard">
-    <div class="heading">
-        <h1 id="notes-heading">
-            <span th:text="#{note.list.title}">Мои заметки</span>
-            <span class="note-count" th:text="${pagination.totalItems}"
-                  th:title="#{note.list.count(${pagination.totalItems})}"></span>
-        </h1>
-        <nav class="note-list-actions" th:aria-label="#{home.sections}">
-            <a th:href="@{/notes/review}">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg>
-                <span th:text="#{note.review.title}">Вопрос и ответ</span>
-            </a>
-            <a th:href="@{/notes/review/statistics}">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#stat}"/></svg>
-                <span th:text="#{note.statistics.title}">Статистика</span>
-            </a>
-        </nav>
-        <a class="btn primary" th:href="@{/notes/new}">
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#plus}"/></svg>
-            <span th:text="#{note.new}">Новая заметка</span>
-        </a>
-    </div>
+    <div th:replace="~{fragments/navigation :: notesHeading(total=${pagination.totalItems}, reviewMode=false)}"></div>
     <section class="tag-filter" th:unless="${tagFilter.namesById.isEmpty()}" th:aria-label="#{note.filter.title}">
         <div class="tag-filter-controls">
             <label class="tag-search">

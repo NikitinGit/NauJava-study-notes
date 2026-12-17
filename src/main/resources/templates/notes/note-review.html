@@ -4,25 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="#{note.review.title}">Вопрос и ответ</title>
-    <link rel="stylesheet" th:href="@{/registration.css}">
-    <link rel="stylesheet" th:href="@{/review-count.css}">
-    <link rel="stylesheet" th:href="@{/note-review.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
 </head>
 <body>
-<main>
-    <div class="page-navigation">
-        <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
-        <div th:replace="~{fragments/navigation :: reviewActions}"></div>
+<header th:replace="~{fragments/navigation :: siteHeader}"></header>
+<main class="wrap dashboard" th:with="hasNotes=${!#lists.isEmpty(notes)}">
+    <div th:replace="~{fragments/navigation :: notesHeading(total=${#lists.size(notes)}, reviewMode=true)}"></div>
+    <section class="review-hint">
+        <h2 th:text="${hasNotes} ? #{note.review.prompt} : #{note.list.empty}"></h2>
+        <p th:text="${hasNotes} ? #{note.review.hint} : #{note.review.emptyHint}"></p>
+    </section>
+    <div class="review-list" th:if="${hasNotes}">
+        <th:block th:replace="~{fragments/review-cards :: cards(inQueue=false)}"></th:block>
     </div>
-    <header>
-        <h1 th:text="#{note.review.title}">Вопрос и ответ</h1>
-        <a th:href="@{/notes/review/statistics}" th:text="#{note.statistics.title}">Статистика</a>
-    </header>
-    <th:block th:if="${#lists.isEmpty(notes)}">
-        <p th:text="#{note.list.empty}">У вас пока нет заметок.</p>
-        <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
-    </th:block>
-    <th:block th:replace="~{fragments/review-cards :: cards(inQueue=false)}"></th:block>
 </main>
 </body>
 </html>

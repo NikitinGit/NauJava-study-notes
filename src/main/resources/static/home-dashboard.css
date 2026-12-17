@@ -2,6 +2,9 @@
 .identity,
 .monitoring,
 .heading,
+.notes-heading h1,
+.note-list-actions,
+.note-list-actions a,
 .recall {
     display: flex;
     align-items: center;
@@ -107,6 +110,39 @@
     flex-shrink: 0;
     gap: 8px;
     padding: 0 17px;
+}
+
+.notes-heading h1 {
+    gap: 0.75rem;
+}
+
+.note-count {
+    padding: 0.3rem 0.7rem;
+    border-radius: 1rem;
+    background: var(--mint);
+    color: var(--green);
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: normal;
+    font-variant-numeric: tabular-nums;
+}
+
+.note-list-actions {
+    margin-inline: auto 1rem;
+    gap: clamp(1rem, 2vw, 2rem);
+    color: var(--green);
+    font-size: 0.9375rem;
+    font-weight: 570;
+}
+
+.note-list-actions a {
+    gap: 0.5rem;
+    min-height: 2.5rem;
+}
+
+.note-list-actions a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
 }
 
 .recall {
@@ -233,6 +269,12 @@
 }
 
 @media (max-width: 1050px) {
+    .note-list-actions {
+        margin-inline-end: 0;
+        gap: 1rem;
+        font-size: 0.875rem;
+    }
+
     .quick {
         gap: 15px;
     }
@@ -255,6 +297,21 @@
 }
 
 @media (max-width: 810px) {
+    .notes-heading {
+        flex-wrap: wrap;
+    }
+
+    .notes-heading h1 {
+        flex: 1;
+        text-wrap: balance;
+    }
+
+    .note-list-actions {
+        order: 1;
+        flex-basis: 100%;
+        gap: 1.5rem;
+    }
+
     .dashboard {
         max-width: 600px;
         padding-block: 33px;
@@ -350,6 +407,20 @@
 }
 
 @media (max-width: 540px) {
+    .notes-heading h1 {
+        gap: 0.4rem;
+    }
+
+    .note-count {
+        font-size: 0.8125rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .note-list-actions {
+        justify-content: space-between;
+        gap: 0.4rem;
+    }
+
     .heading h1 {
         font-size: clamp(19px, 5.5vw, 27px);
     }
@@ -429,6 +500,14 @@
 }
 
 @media (max-width: 370px) {
+    .notes-heading .btn svg {
+        display: none;
+    }
+
+    .note-list-actions {
+        font-size: 0.8125rem;
+    }
+
     .heading .btn {
         padding-inline: 8px;
         font-size: 12px;
