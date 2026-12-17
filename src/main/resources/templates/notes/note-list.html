@@ -4,31 +4,44 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="#{note.list.title}">Мои заметки</title>
-    <link rel="stylesheet" th:href="@{/registration.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
     <link rel="stylesheet" th:href="@{/note-list.css}">
     <link rel="stylesheet" th:href="@{/pagination.css}">
-    <link rel="stylesheet" th:href="@{/review-count.css}">
-    <link rel="stylesheet" th:href="@{/note-review.css}">
     <script type="module" th:src="@{/tag-filter.js}"></script>
 </head>
 <body>
-<main>
-    <div class="page-navigation">
-        <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
-        <div th:replace="~{fragments/navigation :: reviewActions}"></div>
-    </div>
-    <header>
-        <h1 id="notes-heading" th:text="#{note.list.title}">Мои заметки</h1>
-        <nav class="note-list-actions">
-            <a th:href="@{/notes/review}" th:text="#{note.review.title}">Вопрос и ответ</a>
-            <a th:href="@{/notes/review/statistics}" th:text="#{note.statistics.title}">Статистика</a>
-            <a th:href="@{/notes/new}" th:text="#{note.new}">Новая заметка</a>
+<header th:replace="~{fragments/navigation :: siteHeader}"></header>
+<main class="wrap dashboard">
+    <div class="heading">
+        <h1 id="notes-heading">
+            <span th:text="#{note.list.title}">Мои заметки</span>
+            <span class="note-count" th:text="${pagination.totalItems}"
+                  th:title="#{note.list.count(${pagination.totalItems})}"></span>
+        </h1>
+        <nav class="note-list-actions" th:aria-label="#{home.sections}">
+            <a th:href="@{/notes/review}">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg>
+                <span th:text="#{note.review.title}">Вопрос и ответ</span>
+            </a>
+            <a th:href="@{/notes/review/statistics}">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#stat}"/></svg>
+                <span th:text="#{note.statistics.title}">Статистика</span>
+            </a>
         </nav>
-    </header>
+        <a class="btn primary" th:href="@{/notes/new}">
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#plus}"/></svg>
+            <span th:text="#{note.new}">Новая заметка</span>
+        </a>
+    </div>
     <section class="tag-filter" th:unless="${tagFilter.namesById.isEmpty()}" th:aria-label="#{note.filter.title}">
         <div class="tag-filter-controls">
-            <input type="search" id="tag-search" autocomplete="off" hidden aria-controls="tag-options"
-                   th:placeholder="#{note.filter.search}" th:aria-label="#{note.filter.search}">
+            <label class="tag-search">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#search}"/></svg>
+                <input type="search" id="tag-search" autocomplete="off" hidden aria-controls="tag-options"
+                       th:placeholder="#{note.filter.search}" th:aria-label="#{note.filter.search}">
+            </label>
             <span th:text="#{note.filter.hint}">Совпадение по всем выбранным тегам</span>
             <a th:unless="${tagFilter.selectedIds.isEmpty()}" th:href="@{/notes}"
                th:text="#{note.filter.reset}">Сбросить фильтр</a>
@@ -49,38 +62,51 @@
     <p role="status" th:if="${noteCreated == true}" th:text="#{note.created}"></p>
     <p role="status" th:if="${noteUpdated == true}" th:text="#{note.updated}"></p>
     <p role="status" th:if="${noteDeleted == true}" th:text="#{note.deleted}"></p>
-    <p th:if="${#lists.isEmpty(notes)}"
-       th:text="${tagFilter.selectedIds.isEmpty()} ? #{note.list.empty} : #{note.filter.noNotes}">У вас пока нет заметок.</p>
-    <table th:unless="${#lists.isEmpty(notes)}" aria-labelledby="notes-heading">
-        <thead>
-        <tr>
-            <th scope="col" th:text="#{note.title}">Заголовок</th>
-            <th scope="col" th:text="#{note.list.content}">Текст</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="note : ${notes}">
-            <th scope="row">
-                <span th:text="${note.title}"></span>
-                <ul class="note-list-tags" th:unless="${#lists.isEmpty(note.tagIds)}" th:aria-label="#{note.list.tags}">
-                    <li th:each="tagId : ${note.tagIds}">
-                        <a th:replace="~{::tagLink(${tagId})}"></a>
-                    </li>
-                </ul>
-                <a class="note-edit-link"
-                   th:href="@{/notes/{noteId}/edit(noteId=${note.id},page=${pagination.currentPage},
-                                                  filterTagIds=${tagFilter.selectedIds})}"
-                   th:aria-label="#{note.edit.label(${note.title})}" th:text="#{note.edit}">Редактировать</a>
-                <a class="note-delete-link"
-                   th:href="@{/notes/{noteId}/delete(noteId=${note.id},page=${pagination.currentPage},
-                                                    filterTagIds=${tagFilter.selectedIds})}"
-                   th:aria-label="#{note.delete.label(${note.title})}" th:text="#{note.delete}">Удалить</a>
-            </th>
-            <td th:text="${note.content}"></td>
-        </tr>
-        </tbody>
-    </table>
-    <nav th:replace="~{fragments/pagination :: pagination(${pagination}, ${filteredListUrl})}"></nav>
+    <div class="empty-notes" th:if="${#lists.isEmpty(notes)}">
+        <span class="stamp">
+            <svg class="icon" aria-hidden="true">
+                <use th:href="${tagFilter.selectedIds.isEmpty()} ? @{/home-icons.svg#notes} : @{/home-icons.svg#tag}"/>
+            </svg>
+        </span>
+        <p th:text="${tagFilter.selectedIds.isEmpty()} ? #{note.list.empty} : #{note.filter.noNotes}"></p>
+    </div>
+    <div class="note-list" th:unless="${#lists.isEmpty(notes)}">
+        <table aria-labelledby="notes-heading">
+            <thead>
+            <tr>
+                <th scope="col" th:text="#{note.title}">Заголовок</th>
+                <th scope="col" th:text="#{note.list.content}">Текст</th>
+                <th scope="col" th:text="#{note.list.actions}">Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="note : ${notes}">
+                <th scope="row">
+                    <span th:text="${note.title}"></span>
+                    <ul class="note-list-tags" th:unless="${#lists.isEmpty(note.tagIds)}" th:aria-label="#{note.list.tags}">
+                        <li th:each="tagId : ${note.tagIds}">
+                            <a th:replace="~{::tagLink(${tagId})}"></a>
+                        </li>
+                    </ul>
+                </th>
+                <td class="note-content" th:text="${note.content}"></td>
+                <td class="note-actions">
+                    <a class="note-edit-link" th:title="#{note.edit}" th:aria-label="#{note.edit.label(${note.title})}"
+                       th:href="@{/notes/{noteId}/edit(noteId=${note.id},page=${pagination.currentPage},
+                                                      filterTagIds=${tagFilter.selectedIds})}">
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#edit}"/></svg>
+                    </a>
+                    <a class="note-delete-link" th:title="#{note.delete}" th:aria-label="#{note.delete.label(${note.title})}"
+                       th:href="@{/notes/{noteId}/delete(noteId=${note.id},page=${pagination.currentPage},
+                                                        filterTagIds=${tagFilter.selectedIds})}">
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#delete}"/></svg>
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{fragments/pagination :: pagination(${pagination}, ${filteredListUrl})}"></nav>
+    </div>
 </main>
 </body>
 </html>

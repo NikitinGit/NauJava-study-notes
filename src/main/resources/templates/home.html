@@ -8,38 +8,12 @@
     <link rel="stylesheet" th:href="@{/home.css}">
     <script th:if="${login == null}" type="module" th:src="@{/home-examples.js}"></script>
     <th:block th:if="${login != null}">
-        <link rel="stylesheet" th:href="@{/navigation.css}">
-        <link rel="stylesheet" th:href="@{/review-count.css}">
-        <link rel="stylesheet" th:href="@{/note-review.css}">
-        <link rel="stylesheet" th:href="@{/home-dashboard.css}">
+        <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
         <script type="module" th:src="@{/home-dashboard.js}"></script>
     </th:block>
 </head>
 <body>
-<header>
-    <div class="wrap bar">
-        <a class="brand" th:href="@{/}">
-            <img th:src="@{/study-notes.svg}" alt="">
-            <span th:text="#{registration.home}">Учебные заметки</span>
-        </a>
-        <a th:if="${login == null}" class="btn outline" th:href="@{/login}">
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#login}"/></svg>
-            <span th:text="#{auth.signIn}">Войти</span>
-        </a>
-        <div th:if="${login != null}" class="account">
-            <a th:if="${canViewMonitoring}" class="monitoring" th:href="@{/monitoring}" th:title="#{monitoring.title}">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#monitoring}"/></svg>
-                <span th:text="#{monitoring.title}">Мониторинг</span>
-            </a>
-            <th:block th:replace="~{fragments/review-count :: counter}"></th:block>
-            <span class="identity" th:title="#{auth.signedInAs(${login})}">
-                <span class="avatar" aria-hidden="true" th:text="${login.substring(0, login.offsetByCodePoints(0, 1))}"></span>
-                <bdi th:text="${login}"></bdi>
-            </span>
-            <form th:replace="~{fragments/navigation :: logout}"></form>
-        </div>
-    </div>
-</header>
+<header th:replace="~{fragments/navigation :: siteHeader}"></header>
 <main class="wrap" th:if="${login == null}">
     <section class="hero">
         <div class="intro">

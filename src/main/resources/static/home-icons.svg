@@ -13,4 +13,12 @@
     <symbol id="notes" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 3v18m3.4-13h5m-5 4h3.8M2 8h3.8M2 15h3.8"/></symbol>
     <symbol id="cards" viewBox="0 0 24 24"><rect x="2" y="8" width="17" height="13" rx="2.5"/><path d="M6 8V5.5A2.5 2.5 0 0 1 8.5 3h11A2.5 2.5 0 0 1 22 5.5v8a2.5 2.5 0 0 1-2.5 2.5H19M6 13h9m-9 3h6"/></symbol>
     <symbol id="monitoring" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5.25 5.25"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24">
+        <path d="m4 15.5 12.6-12.6a2.1 2.1 0 0 1 3 0l1.5 1.5a2.1 2.1 0 0 1 0 3L8.5 20 3 21Z"/>
+        <path d="m14.5 5 4.5 4.5M13 21h8"/>
+    </symbol>
+    <symbol id="delete" viewBox="0 0 24 24">
+        <path d="M3 6h18m-16 0 1 14a2 2 0 0 0 2 1.5h8a2 2 0 0 0 2-1.5l1-14M9 6V3.5A1.5 1.5 0 0 1 10.5 2h3A1.5 1.5 0 0 1 15 3.5V6M10 10v7m4-7v7"/>
+    </symbol>
 </svg>
