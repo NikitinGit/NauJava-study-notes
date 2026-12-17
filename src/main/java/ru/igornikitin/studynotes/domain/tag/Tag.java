@@ -6,7 +6,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import ru.igornikitin.studynotes.domain.audit.AuditedEntity;
 
@@ -14,6 +16,7 @@ import ru.igornikitin.studynotes.domain.audit.AuditedEntity;
 @Entity
 @Table(name = "tags")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Tag extends AuditedEntity {
 
     @Id
@@ -25,10 +28,6 @@ public class Tag extends AuditedEntity {
 
     @Column(nullable = false, columnDefinition = "text")
     private String name;
-
-    /** Конструктор для JPA. */
-    protected Tag() {
-    }
 
     /** Убирает пробелы по краям названия и сохраняет выбранный пользователем регистр. */
     public static Tag create(Long ownerId, String name) {

@@ -6,7 +6,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import ru.igornikitin.studynotes.domain.audit.AuditedEntity;
 import ru.igornikitin.studynotes.domain.note.Note;
@@ -15,6 +17,7 @@ import ru.igornikitin.studynotes.domain.note.Note;
 @Entity
 @Table(name = "note_tags")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class NoteTag extends AuditedEntity {
 
     @Id
@@ -29,10 +32,6 @@ public class NoteTag extends AuditedEntity {
 
     @Column(name = "tag_id", nullable = false, updatable = false)
     private Long tagId;
-
-    /** Конструктор для JPA. */
-    protected NoteTag() {
-    }
 
     /** Связывает сохранённые заметку и тег после проверки их владельца. */
     public static NoteTag assign(Note note, Tag tag) {

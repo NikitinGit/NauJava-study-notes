@@ -9,7 +9,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.DynamicUpdate;
 
 import ru.igornikitin.studynotes.domain.audit.AuditedEntity;
@@ -19,6 +21,7 @@ import ru.igornikitin.studynotes.domain.audit.AuditedEntity;
 @Table(name = "notes")
 @DynamicUpdate
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Note extends AuditedEntity {
 
     @Id
@@ -36,10 +39,6 @@ public class Note extends AuditedEntity {
 
     @Column(name = "next_review_at")
     private Instant nextReviewAt;
-
-    /** Конструктор для JPA. */
-    protected Note() {
-    }
 
     /** Создаёт заметку для указанного владельца. */
     public static Note create(Long ownerId, String title, String content) {

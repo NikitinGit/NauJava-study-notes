@@ -9,7 +9,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import ru.igornikitin.studynotes.domain.audit.AuditedEntity;
 
@@ -17,6 +19,7 @@ import ru.igornikitin.studynotes.domain.audit.AuditedEntity;
 @Entity
 @Table(name = "note_reviews")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class NoteReview extends AuditedEntity {
 
     @Id
@@ -31,10 +34,6 @@ public class NoteReview extends AuditedEntity {
 
     @Column(name = "answered_at", nullable = false, updatable = false)
     private Instant answeredAt;
-
-    /** Конструктор для JPA. */
-    protected NoteReview() {
-    }
 
     /** Фиксирует результат и время принятия ответа на сервере. */
     public static NoteReview record(Long noteId, boolean remembered, Instant answeredAt) {
