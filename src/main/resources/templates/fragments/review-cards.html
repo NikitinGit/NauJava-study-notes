@@ -1,26 +1,26 @@
 <th:block xmlns:th="http://www.thymeleaf.org" th:fragment="cards">
-    <details class="review-card" th:each="note, position : ${notes}">
+    <details class="review-card" th:each="note : ${notes}">
         <summary th:id="${inQueue} ? null : |note-${note.id}|">
-            <span th:unless="${inQueue}" class="question-number" aria-hidden="true" th:text="${position.count}"></span>
+            <span class="question-number" aria-hidden="true"></span>
             <span th:text="${note.title}"></span>
-            <svg th:unless="${inQueue}" class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#next}"/></svg>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#next}"/></svg>
         </summary>
         <div class="review-answer">
             <p class="note-content" th:text="${note.content}"></p>
             <a class="review-edit" th:href="@{/notes/{noteId}/edit(noteId=${note.id})}"
                th:aria-label="#{note.edit.label(${note.title})}">
-                <svg th:unless="${inQueue}" class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#edit}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#edit}"/></svg>
                 <span th:text="#{note.edit}">Редактировать</span>
             </a>
             <form method="post"
                   th:action="${inQueue} ? @{/notes/review/due/{noteId}(noteId=${note.id})}
                                         : @{/notes/review/{noteId}(noteId=${note.id})}">
                 <button type="submit" name="remembered" value="true">
-                    <svg th:unless="${inQueue}" class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#check}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#check}"/></svg>
                     <span th:text="#{note.review.remembered}">Вспомнил</span>
                 </button>
                 <button type="submit" name="remembered" value="false">
-                    <svg th:unless="${inQueue}" class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#repeat}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#repeat}"/></svg>
                     <span th:text="#{note.review.forgot}">Забыл</span>
                 </button>
             </form>

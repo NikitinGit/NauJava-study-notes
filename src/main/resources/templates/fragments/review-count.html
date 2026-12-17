@@ -27,7 +27,7 @@
         <p class="review-queue-message" role="status"
            th:data-loading="#{note.review.queue.loading}" th:data-empty="#{note.review.queue.empty}"
            th:data-load-error="#{note.review.queue.loadError}" th:data-save-error="#{note.review.queue.saveError}"></p>
-        <div class="review-queue-cards"></div>
+        <div class="review-list review-queue-cards"></div>
     </dialog>
     <script type="module" th:src="@{/review-count.js}"></script>
 </th:block>

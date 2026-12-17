@@ -46,10 +46,6 @@ svg.icon {
     text-decoration: none;
 }
 
-.review-queue a {
-    color: var(--green);
-}
-
 button {
     color: inherit;
     font: inherit;

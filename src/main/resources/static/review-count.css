@@ -60,10 +60,10 @@ body:has(.review-queue[open]) {
     width: min(40rem, 100% - 2rem);
     max-height: 85dvh;
     padding: clamp(1rem, 4vw, 1.75rem);
-    border: 1px solid #d9dfda;
-    border-radius: 1rem;
-    background: white;
-    color: #202f34;
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    background: var(--paper);
+    color: var(--ink);
     text-align: start;
     box-shadow: 0 1.25rem 4rem #101d2333;
 }
@@ -88,6 +88,8 @@ body:has(.review-queue[open]) {
 .review-queue-heading h2 {
     margin: 0;
     font-size: clamp(1.125rem, 5vw, 1.375rem);
+    font-weight: 650;
+    letter-spacing: -0.025em;
     text-wrap: balance;
 }
 
@@ -96,7 +98,13 @@ body:has(.review-queue[open]) {
 }
 
 .review-queue-close:hover {
-    background: rgb(128 128 128 / 15%);
+    background: var(--mint);
+    color: var(--green);
+}
+
+.review-queue-close:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: -2px;
 }
 
 .review-queue-message {
@@ -114,12 +122,4 @@ body:has(.review-queue[open]) {
     overscroll-behavior: contain;
     padding: 0.25rem;
     margin: -0.25rem;
-}
-
-.review-queue-cards .review-card:first-child {
-    margin-block-start: 0;
-}
-
-.review-queue-cards .review-card:last-child {
-    margin-block-end: 0;
 }
