@@ -8,7 +8,7 @@
 
     <header th:fragment="siteHeader" th:with="login=${#ctx.getExchange().getPrincipal()?.name}">
         <div class="wrap bar">
-            <a class="brand" th:href="@{/}" th:title="#{registration.back}">
+            <a th:fragment="brand" class="brand" th:href="@{/}" th:title="#{registration.back}">
                 <img th:src="@{/study-notes.svg}" alt="">
                 <span th:text="#{registration.home}">Учебные заметки</span>
             </a>
@@ -70,9 +70,4 @@
             <span th:text="#{note.new}">Новая заметка</span>
         </a>
     </div>
-
-    <nav th:fragment="authNavigation" class="page-navigation">
-        <a th:href="@{/}" th:text="#{registration.home}">Учебные заметки</a>
-        <form th:replace="~{fragments/navigation :: logout}"></form>
-    </nav>
 </th:block>

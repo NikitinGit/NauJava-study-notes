@@ -47,7 +47,7 @@ public class SecurityConfig {
                         .requestMatchers(reviewStreamCompletion).permitAll()
                         .requestMatchers("/", "/index.html", "/registration", "/error",
                                 "/home.css", "/home-examples.js", "/home-icons.svg", "/study-notes.svg",
-                                "/error.css", "/registration.css", "/navigation.css",
+                                "/error.css", "/auth.css", "/navigation.css", "/study-cards.svg",
                                 "/password-visibility.js", "/favicon.ico").permitAll()
                         .requestMatchers("/monitoring", "/monitoring/**").hasRole(UserRole.ADMIN.name())
                         .anyRequest().authenticated())

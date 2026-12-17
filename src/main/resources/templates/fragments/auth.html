@@ -1,0 +1,33 @@
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">Учебные заметки</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="stylesheet" th:href="@{/navigation.css}">
+    <link rel="stylesheet" th:href="@{/auth.css}">
+</head>
+<body>
+<header>
+    <div class="wrap bar">
+        <a th:replace="~{fragments/navigation :: brand}"></a>
+        <a class="btn outline" th:if="${#ctx.getExchange().getPrincipal() == null}" th:href="@{/}">
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#left}"/></svg>
+            <span th:text="#{registration.back}">На главную</span>
+        </a>
+        <form th:replace="~{fragments/navigation :: logout}"></form>
+    </div>
+</header>
+<div class="wrap auth-panel">
+    <div class="auth-intro">
+        <img th:src="@{/study-cards.svg}" width="520" height="320" alt="">
+        <p>
+            <span th:text="#{home.write}">Пишите заметки.</span>
+            <span th:text="#{home.practice}">Проверяйте себя.</span>
+        </p>
+    </div>
+    <main th:replace="${content}"></main>
+</div>
+</body>
+</html>

@@ -1,36 +1,32 @@
 <!doctype html>
-<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="#{registration.title}">Регистрация</title>
-    <link rel="stylesheet" th:href="@{/registration.css}">
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/auth :: page(${registered == true} ? #{registration.success} : #{registration.title}, ~{::main})}">
 <body>
 <main>
-    <section th:if="${registered == true}">
+    <section class="registration-success" th:if="${registered == true}">
+        <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#check}"/></svg>
         <h1 th:text="#{registration.success}">Учётная запись создана</h1>
-        <nav class="page-navigation">
-            <a th:href="@{/login}" th:text="#{auth.signIn}">Войти</a>
-            <a th:href="@{/}" th:text="#{registration.back}">На главную</a>
-            <form th:replace="~{fragments/navigation :: logout}"></form>
-        </nav>
+        <p th:text="#{registration.signInHint}"></p>
+        <a class="btn primary" th:href="@{/login}">
+            <span th:text="#{auth.signIn}">Войти</span>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+        </a>
     </section>
     <section th:unless="${registered == true}">
-        <nav th:replace="~{fragments/navigation :: authNavigation}"></nav>
         <h1 th:text="#{registration.title}">Регистрация</h1>
         <form method="post" th:action="@{/registration}" th:object="${form}" novalidate>
             <div>
                 <label for="login" th:text="#{registration.login}">Логин</label>
                 <input type="text" th:field="*{login}" autocomplete="username" required
+                       th:placeholder="#{registration.loginPlaceholder}" autocapitalize="none" spellcheck="false"
                        th:attr="aria-invalid=${#fields.hasErrors('login')},aria-describedby=${#fields.hasErrors('login') ? 'login-error' : null}">
-                <p id="login-error" class="error" th:if="${#fields.hasErrors('login')}" th:errors="*{login}"></p>
+                <p id="login-error" class="error" role="alert" th:if="${#fields.hasErrors('login')}" th:errors="*{login}"></p>
             </div>
             <div>
                 <label for="password" th:text="#{registration.password}">Пароль</label>
                 <div class="password-field">
                     <input type="password" id="password" name="password" autocomplete="new-password"
-                           spellcheck="false" autocapitalize="none" required
+                           th:placeholder="#{registration.passwordPlaceholder}" spellcheck="false" autocapitalize="none" required
                            th:minlength="${minPasswordLength}" th:data-max-bytes="${maxPasswordBytes}"
                            th:data-too-short="#{registration.password.tooShort}"
                            th:data-too-long="#{registration.password.tooLong(${maxPasswordBytes})}"
@@ -38,10 +34,17 @@
                     <th:block th:replace="~{fragments/password-visibility :: toggle}"></th:block>
                 </div>
                 <small id="password-hint" th:text="#{registration.password.hint(${minPasswordLength}, ${maxPasswordBytes})}"></small>
-                <p id="password-error" class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+                <p id="password-error" class="error" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
             </div>
-            <button type="submit" th:text="#{registration.submit}">Зарегистрироваться</button>
+            <button class="btn primary" type="submit">
+                <span th:text="#{registration.submit}">Зарегистрироваться</span>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            </button>
         </form>
+        <p class="auth-switch">
+            <span th:text="#{registration.hasAccount}">Уже есть аккаунт?</span>
+            <a th:href="@{/login}" th:text="#{auth.signIn}">Войти</a>
+        </p>
         <script>
             const passwordInput = document.getElementById('password');
             const minPasswordLength = passwordInput.minLength;
