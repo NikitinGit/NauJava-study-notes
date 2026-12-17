@@ -14,7 +14,7 @@
 <body>
 <header th:replace="~{fragments/navigation :: siteHeader}"></header>
 <main class="wrap dashboard">
-    <div th:replace="~{fragments/navigation :: notesHeading(total=${pagination.totalItems}, reviewMode=false)}"></div>
+    <div th:replace="~{fragments/navigation :: notesHeading(section='notes', total=${pagination.totalItems})}"></div>
     <section class="tag-filter" th:unless="${tagFilter.namesById.isEmpty()}" th:aria-label="#{note.filter.title}">
         <div class="tag-filter-controls">
             <label class="tag-search">

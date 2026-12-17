@@ -11,7 +11,7 @@
 <body>
 <header th:replace="~{fragments/navigation :: siteHeader}"></header>
 <main class="wrap dashboard" th:with="hasNotes=${!#lists.isEmpty(notes)}">
-    <div th:replace="~{fragments/navigation :: notesHeading(total=${#lists.size(notes)}, reviewMode=true)}"></div>
+    <div th:replace="~{fragments/navigation :: notesHeading(section='review', total=${#lists.size(notes)})}"></div>
     <section class="review-hint">
         <h2 th:text="${hasNotes} ? #{note.review.prompt} : #{note.list.empty}"></h2>
         <p th:text="${hasNotes} ? #{note.review.hint} : #{note.review.emptyHint}"></p>

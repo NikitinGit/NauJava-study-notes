@@ -42,22 +42,25 @@
         </button>
     </form>
 
-    <div th:fragment="notesHeading(total, reviewMode)" class="heading notes-heading">
+    <div th:fragment="notesHeading(section, total)" class="heading notes-heading"
+         th:with="notesPage=${section == 'notes'}, reviewPage=${section == 'review'}, statisticsPage=${section == 'statistics'}">
         <h1 id="notes-heading">
-            <span th:text="${reviewMode} ? #{note.review.title} : #{note.list.title}"></span>
-            <span class="note-count" th:text="${total}"
-                  th:title="${reviewMode} ? #{note.review.count(${total})} : #{note.list.count(${total})}"></span>
+            <span th:if="${notesPage}" th:text="#{note.list.title}">Мои заметки</span>
+            <span th:if="${reviewPage}" th:text="#{note.review.title}">Вопрос и ответ</span>
+            <span th:if="${statisticsPage}" th:text="#{note.statistics.title}">Статистика</span>
+            <span th:if="${total != null}" class="note-count" th:text="${total}"
+                  th:title="${reviewPage} ? #{note.review.count(${total})} : #{note.list.count(${total})}"></span>
         </h1>
         <nav class="note-list-actions" th:aria-label="#{home.sections}">
-            <a th:if="${reviewMode}" th:href="@{/notes}">
+            <a th:unless="${notesPage}" th:href="@{/notes}">
                 <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#notes}"/></svg>
                 <span th:text="#{note.list.title}">Мои заметки</span>
             </a>
-            <a th:unless="${reviewMode}" th:href="@{/notes/review}">
+            <a th:unless="${reviewPage}" th:href="@{/notes/review}">
                 <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg>
                 <span th:text="#{note.review.title}">Вопрос и ответ</span>
             </a>
-            <a th:href="@{/notes/review/statistics}">
+            <a th:unless="${statisticsPage}" th:href="@{/notes/review/statistics}">
                 <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#stat}"/></svg>
                 <span th:text="#{note.statistics.title}">Статистика</span>
             </a>

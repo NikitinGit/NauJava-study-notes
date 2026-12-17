@@ -1,62 +1,102 @@
 <!doctype html>
-<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<html lang="ru" class="note-review-page" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="#{note.statistics.heading}">Статистика повторений</title>
-    <link rel="stylesheet" th:href="@{/registration.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
+    <link rel="stylesheet" th:href="@{/pagination.css}">
     <link rel="stylesheet" th:href="@{/review-statistics.css}">
     <script type="module" th:src="@{/review-history.js}"></script>
 </head>
 <body>
-<main th:with="hasAnswers=${statistics.totalAnswers > 0}, successRate=${statistics.successRate()}">
-    <nav class="page-navigation">
-        <div class="statistics-links">
-            <a th:href="@{/notes}" th:text="#{note.list.title}">Мои заметки</a>
-            <a th:href="@{/notes/review}" th:text="#{note.review.title}">Вопрос и ответ</a>
-        </div>
-        <form th:replace="~{fragments/navigation :: logout}"></form>
-    </nav>
-    <h1 th:text="#{note.statistics.heading}">Статистика повторений</h1>
-    <div class="review-summary">
+<header th:replace="~{fragments/navigation :: siteHeader}"></header>
+<main class="wrap dashboard" th:with="hasAnswers=${statistics.totalAnswers > 0}, successRate=${statistics.successRate()}">
+    <div th:replace="~{fragments/navigation :: notesHeading(section='statistics', total=null)}"></div>
+    <section class="review-summary" th:aria-label="#{note.statistics.heading}">
         <div class="success-rate" th:classappend="${!hasAnswers} ? 'empty'" th:style="|--success-rate: ${successRate}turn|">
             <strong th:text="${hasAnswers} ? #{note.statistics.percent(${successRate})} : '-'">-</strong>
             <span th:text="#{note.statistics.successRate}">Успешные ответы</span>
         </div>
         <dl>
             <div>
-                <dt th:text="#{note.statistics.total}">Всего ответов</dt>
+                <dt>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg>
+                    <span th:text="#{note.statistics.total}">Всего ответов</span>
+                </dt>
                 <dd th:text="${statistics.totalAnswers}">0</dd>
             </div>
             <div>
-                <dt class="remembered" th:text="#{note.review.remembered}">Вспомнил</dt>
+                <dt class="remembered">
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#check}"/></svg>
+                    <span th:text="#{note.review.remembered}">Вспомнил</span>
+                </dt>
                 <dd th:text="${statistics.rememberedAnswers}">0</dd>
             </div>
             <div>
-                <dt class="forgotten" th:text="#{note.review.forgot}">Забыл</dt>
+                <dt class="forgotten">
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#repeat}"/></svg>
+                    <span th:text="#{note.review.forgot}">Забыл</span>
+                </dt>
                 <dd th:text="${statistics.forgottenAnswers()}">0</dd>
             </div>
         </dl>
-    </div>
-    <p th:unless="${hasAnswers}" th:text="#{note.statistics.empty}"></p>
-    <section th:if="${hasAnswers}" id="review-history" aria-labelledby="history-title">
+    </section>
+    <section id="review-history" aria-labelledby="history-title">
         <h2 id="history-title" th:text="#{note.history.title}">История повторений</h2>
-        <ol>
-            <li th:each="attempt : ${history}">
-                <a th:href="@{/notes/review} + '#note-' + ${attempt.noteId}" th:text="${attempt.title}"></a>
-                <time th:datetime="${attempt.answeredAt}"
-                      th:text="${#temporals.format(attempt.answeredAt, 'd MMM yyyy HH:mm z', 'UTC')}"></time>
-                <span th:class="${attempt.remembered} ? 'remembered' : 'forgotten'"
-                      th:text="${attempt.remembered} ? #{note.review.remembered} : #{note.review.forgot}"></span>
-            </li>
-        </ol>
-        <nav th:if="${pageCount > 1}" th:aria-label="#{note.history.title}">
-            <a th:if="${page > 1}" rel="prev" th:href="@{/notes/review/statistics#review-history(page=${page - 1})}"
-               th:text="#{note.history.newer}">Новее</a>
-            <span th:text="#{note.history.page(${page}, ${pageCount})}"></span>
-            <a th:if="${page < pageCount}" rel="next" th:href="@{/notes/review/statistics#review-history(page=${page + 1})}"
-               th:text="#{note.history.older}">Старее</a>
-        </nav>
+        <div class="history-empty" th:unless="${hasAnswers}">
+            <p th:text="#{note.statistics.empty}"></p>
+            <a class="btn outline" th:href="@{/notes/review}">
+                <span th:text="#{note.statistics.openCards}">Перейти к карточкам</span>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            </a>
+        </div>
+        <div class="history-list" th:if="${hasAnswers}">
+            <table aria-labelledby="history-title">
+                <thead>
+                <tr>
+                    <th scope="col" th:text="#{note.history.card}">Карточка</th>
+                    <th scope="col" th:text="#{note.history.answeredAt}">Дата и время</th>
+                    <th scope="col" th:text="#{note.history.result}">Результат</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="attempt : ${history}">
+                    <th scope="row">
+                        <a th:href="@{/notes/review} + '#note-' + ${attempt.noteId}">
+                            <span th:text="${attempt.title}"></span>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#next}"/></svg>
+                        </a>
+                    </th>
+                    <td>
+                        <time th:datetime="${attempt.answeredAt}"
+                              th:text="${#temporals.format(attempt.answeredAt, 'd MMM yyyy HH:mm z', 'UTC')}"></time>
+                    </td>
+                    <td>
+                        <span class="review-result" th:classappend="${attempt.remembered} ? 'remembered' : 'forgotten'">
+                            <svg class="icon" aria-hidden="true">
+                                <use th:href="${attempt.remembered} ? @{/home-icons.svg#check} : @{/home-icons.svg#repeat}"/>
+                            </svg>
+                            <span th:text="${attempt.remembered} ? #{note.review.remembered} : #{note.review.forgot}"></span>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <nav class="pagination" th:if="${pageCount > 1}" th:aria-label="#{note.history.title}">
+                <span class="pagination-range" th:text="#{note.history.page(${page}, ${pageCount})}"></span>
+                <a th:if="${page > 1}" rel="prev" th:href="@{/notes/review/statistics#review-history(page=${page - 1})}">
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#left}"/></svg>
+                    <span th:text="#{note.history.newer}">Новее</span>
+                </a>
+                <a th:if="${page < pageCount}" rel="next" th:href="@{/notes/review/statistics#review-history(page=${page + 1})}">
+                    <span th:text="#{note.history.older}">Старее</span>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#next}"/></svg>
+                </a>
+            </nav>
+        </div>
     </section>
 </main>
 </body>

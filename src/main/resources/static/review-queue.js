@@ -1,3 +1,6 @@
+/** Сервер принял ответ из очереди. */
+export const REVIEW_SAVED_EVENT = 'review-saved';
+
 /** Загружает актуальную очередь при открытии окна и принимает ответы внутри него. */
 export function setupReviewQueue(queueButtons, updateReviewCount, dialog) {
     const cards = dialog.querySelector('.review-queue-cards');
@@ -43,6 +46,7 @@ export function setupReviewQueue(queueButtons, updateReviewCount, dialog) {
             if (!response.ok) {
                 throw new Error(response.statusText);
             }
+            dialog.dispatchEvent(new Event(REVIEW_SAVED_EVENT));
             if (cards.contains(card)) {
                 const next = card.nextElementSibling ?? card.previousElementSibling;
                 card.remove();
