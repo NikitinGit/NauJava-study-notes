@@ -1,24 +1,39 @@
 <!doctype html>
-<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org"
-      th:with="confirmationQuestion=#{note.delete.question(${noteTitle})}">
+<html lang="ru" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${confirmationQuestion}">Удалить заметку?</title>
+    <title th:text="#{note.delete.label(${noteTitle})}">Удалить заметку?</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
     <link rel="stylesheet" th:href="@{/note-deletion.css}">
 </head>
 <body>
-<main class="note-deletion-confirmation">
-    <nav class="page-navigation">
-        <a th:href="@{${listPosition.listUrl()}}" th:text="#{note.list.title}">Мои заметки</a>
-        <form th:replace="~{fragments/navigation :: logout}"></form>
-    </nav>
-    <h1 th:text="${confirmationQuestion}">Удалить заметку?</h1>
+<header th:replace="~{fragments/navigation :: siteHeader}"></header>
+<main class="wrap note-deletion-confirmation" th:with="listUrl=@{${listPosition.listUrl()}}">
+    <div class="deletion-heading">
+        <a th:href="${listUrl}">
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#left}"/></svg>
+            <span th:text="#{note.list.title}">Мои заметки</span>
+        </a>
+        <h1 th:text="#{note.delete.question}">Удалить заметку?</h1>
+    </div>
     <form method="post"
           th:action="@{/notes/{noteId}/delete(noteId=${noteId},page=${listPosition.page},
                       filterTagIds=${listPosition.filterTagIds})}">
-        <a th:href="@{${listPosition.listUrl()}}" th:text="#{note.delete.cancel}">Отмена</a>
-        <button type="submit" th:text="#{note.delete}">Удалить</button>
+        <p class="deletion-note">
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#notes}"/></svg>
+            <bdi id="note-title" th:text="${noteTitle}"></bdi>
+        </p>
+        <p id="deletion-warning" th:text="#{note.delete.warning}"></p>
+        <div class="deletion-actions">
+            <a class="btn outline" th:href="${listUrl}" th:text="#{note.cancel}">Отмена</a>
+            <button class="btn delete-note" type="submit" aria-describedby="note-title deletion-warning">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#delete}"/></svg>
+                <span th:text="#{note.delete}">Удалить</span>
+            </button>
+        </div>
     </form>
 </main>
 </body>

@@ -1,56 +1,132 @@
-@import url("navigation.css");
-
-:root {
-    font-family: Inter, system-ui, sans-serif;
-    color: #202f34;
-    background: #f7f8f5;
-}
-
 body {
-    margin: 0;
-    padding: 8vh 1rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
 }
 
-main {
-    max-width: 25rem;
-    margin: 0 auto;
-    padding: clamp(1.25rem, 5vw, 2.5rem);
+.note-deletion-confirmation {
+    --panel-padding: clamp(1.25rem, 4vw, 2rem);
+    max-width: 39rem;
+    margin-block: auto;
+    padding-block: 2rem;
+}
+
+.deletion-heading {
+    background: #15583f url("note-deletion.svg") right 0.75rem center / auto 8.75rem no-repeat;
+    border-radius: 1.25rem 1.25rem 0 0;
+    padding: 1.625rem 14rem 2.125rem var(--panel-padding);
+    color: #fffdf6;
+}
+
+.deletion-heading a {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: fit-content;
+    min-height: 2.25rem;
+    margin-inline-start: -0.375rem;
+    color: #dbefdf;
+    font-size: 0.9375rem;
+    font-weight: 550;
+}
+
+.deletion-heading a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.deletion-heading a:focus-visible {
+    outline-color: #ffda82;
+}
+
+.deletion-heading h1 {
+    margin-top: 0.625rem;
+    font-size: clamp(1.625rem, 4vw, 2.25rem);
+    font-weight: 680;
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+}
+
+.note-deletion-confirmation form {
+    padding: var(--panel-padding);
+    border: 1px solid var(--line);
+    border-top: none;
+    border-radius: 0 0 1.25rem 1.25rem;
     background: white;
-    border: 1px solid #d9dfda;
+}
+
+.deletion-note {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-size: 1.25rem;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.deletion-note .icon {
+    align-self: flex-start;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.625rem;
+    color: var(--green);
+    background: var(--mint);
     border-radius: 0.75rem;
 }
 
-h1 {
-    margin: 1.25rem 0;
-    font-size: 1.75rem;
+#deletion-warning {
+    margin-top: 1rem;
+    color: var(--secondary-text);
+    text-wrap: pretty;
 }
 
-a {
-    color: #235b49;
+.deletion-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+    margin-top: 1.75rem;
+    border-top: 1px solid var(--line);
 }
 
-form {
-    display: grid;
-    gap: 1.25rem;
-}
-
-button {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 0.7rem;
-    font: inherit;
-    border-radius: 0.375rem;
-    border: 0;
-    background: #235b49;
+.delete-note {
+    background: #ae382a;
     color: white;
-    font-weight: 600;
-    cursor: pointer;
 }
 
-.note-deletion-confirmation h1 {
-    overflow-wrap: anywhere;
+.delete-note:hover {
+    background: #902c21;
 }
 
-.note-deletion-confirmation > form button {
-    background-color: #a22e20;
+@media (max-width: 640px) {
+    .deletion-heading {
+        background-size: min(42%, 10.75rem) auto;
+        background-position: right 0.375rem center;
+        padding: 1rem min(42%, 11rem) 1.5rem var(--panel-padding);
+    }
+
+    .deletion-heading h1 {
+        margin-top: 0.375rem;
+    }
+
+    .deletion-note {
+        gap: 0.75rem;
+        font-size: 1.125rem;
+    }
+
+    .deletion-actions {
+        gap: 0.5rem;
+        padding-top: 1.25rem;
+        margin-top: 1.25rem;
+    }
+
+    .deletion-actions .btn {
+        flex: auto;
+        gap: 0.375rem;
+        padding-inline: 0.5rem;
+    }
 }
