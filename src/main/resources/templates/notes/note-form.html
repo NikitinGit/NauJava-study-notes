@@ -5,37 +5,46 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${formTitle}">Новая заметка</title>
-    <link rel="stylesheet" th:href="@{/registration.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/home.css}">
+    <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
     <link rel="stylesheet" th:href="@{/note-form.css}">
     <script type="module" th:src="@{/note-tags.js}"></script>
 </head>
 <body>
-<main>
-    <nav class="page-navigation">
-        <a th:href="${noteId == null} ? @{/notes} : @{${listPosition.listUrl()}}" th:text="#{note.list.title}">Мои заметки</a>
-        <form th:replace="~{fragments/navigation :: logout}"></form>
-    </nav>
-    <h1 th:text="${formTitle}">Новая заметка</h1>
-    <form method="post" th:object="${form}" novalidate
+<header th:replace="~{fragments/navigation :: siteHeader}"></header>
+<main class="wrap dashboard" th:with="listUrl=${noteId == null} ? @{/notes} : @{${listPosition.listUrl()}}">
+    <div class="heading editor-heading">
+        <h1 th:text="${formTitle}">Новая заметка</h1>
+        <a th:href="${listUrl}">
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#left}"/></svg>
+            <span th:text="#{note.list.title}">Мои заметки</span>
+        </a>
+    </div>
+    <form class="note-form" method="post" th:object="${form}" novalidate
           th:action="${noteId == null} ? @{/notes} : @{/notes/{noteId}/edit(noteId=${noteId},
                     page=${listPosition.page},filterTagIds=${listPosition.filterTagIds})}">
-        <div>
+        <div class="note-fields">
             <label for="title" th:text="#{note.title}">Заголовок</label>
-            <input type="text" th:field="*{title}" required
+            <input type="text" th:field="*{title}" required th:placeholder="#{note.title.placeholder}"
                    th:attr="aria-invalid=${#fields.hasErrors('title')},aria-describedby=${#fields.hasErrors('title') ? 'title-error' : null}">
-            <p id="title-error" class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
-        </div>
-        <div>
-            <label for="content" th:text="#{note.content}">Текст (необязательно)</label>
-            <textarea th:field="*{content}" rows="8"></textarea>
+            <p id="title-error" class="error" role="alert" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+            <label for="content">
+                <span th:text="#{note.content}">Текст</span>
+                <small th:text="#{note.optional}">необязательно</small>
+            </label>
+            <textarea th:field="*{content}" rows="8" th:placeholder="#{note.content.placeholder}"></textarea>
         </div>
         <fieldset class="note-tags">
-            <legend th:text="#{note.tags}">Теги (необязательно)</legend>
+            <legend>
+                <span th:text="#{note.tags}">Теги</span>
+                <small th:text="#{note.optional}">необязательно</small>
+            </legend>
             <div class="tag-entry">
                 <input type="text" id="tag-name" name="newTagNames" autocomplete="off"
                        th:placeholder="#{note.tags.placeholder}" th:aria-label="#{note.tags.placeholder}">
-                <button type="button" id="add-tag" hidden th:aria-label="#{note.tags.add}">
-                    <span th:text="#{note.tags.add}">Добавить</span>
+                <button type="button" id="add-tag" hidden th:aria-label="#{note.tags.add}" th:title="#{note.tags.add}">
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#plus}"/></svg>
                 </button>
             </div>
             <div class="tag-options">
@@ -50,7 +59,20 @@
             </div>
             <p class="error" role="alert" th:if="${#fields.hasErrors('tagIds')}" th:text="#{note.tags.invalid}"></p>
         </fieldset>
-        <button type="submit" th:text="#{note.save}">Сохранить</button>
+        <aside class="card-hint">
+            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg>
+            <div>
+                <h2 th:text="#{note.review.title}">Вопрос и ответ</h2>
+                <p th:text="#{note.form.reviewHint}"></p>
+            </div>
+        </aside>
+        <div class="note-actions">
+            <button type="submit" class="btn primary">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#check}"/></svg>
+                <span th:text="#{note.save}">Сохранить</span>
+            </button>
+            <a class="btn outline" th:href="${listUrl}" th:text="#{note.cancel}">Отмена</a>
+        </div>
     </form>
 </main>
 </body>
