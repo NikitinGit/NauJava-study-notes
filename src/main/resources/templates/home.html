@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="'NauJava | ' + #{registration.home}">NauJava | Учебные заметки</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
-    <link rel="stylesheet" th:href="@{/home.css}">
-    <script th:if="${login == null}" type="module" th:src="@{/home-examples.js}"></script>
+    <link rel="icon" type="image/svg+xml" th:href="@{/assets/images/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/assets/css/home.css}">
+    <script th:if="${login == null}" type="module" th:src="@{/assets/js/home-examples.js}"></script>
     <th:block th:if="${login != null}">
         <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
-        <script type="module" th:src="@{/home-dashboard.js}"></script>
+        <script type="module" th:src="@{/assets/js/home-dashboard.js}"></script>
     </th:block>
 </head>
 <body>
@@ -29,7 +29,7 @@
             <p th:text="#{home.description}"></p>
             <a class="btn primary" th:href="@{/registration}">
                 <span th:text="#{home.createAccount}">Создать аккаунт</span>
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
             </a>
         </div>
         <section class="deck" th:aria-label="#{home.examples.title}">
@@ -46,7 +46,7 @@
             <div class="sheet">
                 <div class="example-heading">
                     <span class="topic">
-                        <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#code}"/></svg>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#code}"/></svg>
                         Java
                     </span>
                     <span class="pager"></span>
@@ -62,18 +62,18 @@
                 <div class="controls" hidden>
                     <button type="button" class="btn show-answer" aria-expanded="false">
                         <svg class="icon" aria-hidden="true">
-                            <use class="when-hidden" th:href="@{/home-icons.svg#eye}"/>
-                            <use class="when-visible" th:href="@{/home-icons.svg#hide}"/>
+                            <use class="when-hidden" th:href="@{/assets/images/home-icons.svg#eye}"/>
+                            <use class="when-visible" th:href="@{/assets/images/home-icons.svg#hide}"/>
                         </svg>
                         <span class="when-hidden" th:text="#{home.examples.show}">Показать ответ</span>
                         <span class="when-visible" th:text="#{home.examples.hide}">Скрыть ответ</span>
                     </button>
                     <div class="example-navigation">
                         <button type="button" class="round" id="previous-example" th:aria-label="#{home.examples.previous}">
-                            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#left}"/></svg>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#left}"/></svg>
                         </button>
                         <button type="button" class="round" id="next-example" th:aria-label="#{home.examples.next}">
-                            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#next}"/></svg>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#next}"/></svg>
                         </button>
                     </div>
                 </div>
@@ -82,21 +82,21 @@
     </section>
     <section class="features" th:aria-label="#{home.features}">
         <div class="feature">
-            <span class="stamp"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#tag}"/></svg></span>
+            <span class="stamp"><svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#tag}"/></svg></span>
             <div>
                 <h2 th:text="#{home.tags.title}">Заметки с тегами</h2>
                 <p th:text="#{home.tags.description}"></p>
             </div>
         </div>
         <div class="feature">
-            <span class="stamp gold"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#time}"/></svg></span>
+            <span class="stamp gold"><svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#time}"/></svg></span>
             <div>
                 <h2 th:text="#{home.intervals.title}">Интервальные повторения</h2>
                 <p th:text="#{home.intervals.description}"></p>
             </div>
         </div>
         <div class="feature">
-            <span class="stamp sky"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#stat}"/></svg></span>
+            <span class="stamp sky"><svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#stat}"/></svg></span>
             <div>
                 <h2 th:text="#{note.statistics.title}">Статистика</h2>
                 <p th:text="#{home.statistics.description}"></p>
@@ -108,21 +108,21 @@
     <div class="heading">
         <h1 th:text="#{home.study.title}">Мои занятия</h1>
         <a class="btn primary" id="new-note" th:href="@{/notes/new}" th:hidden="${!hasNotes}">
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#plus}"/></svg>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#plus}"/></svg>
             <span th:text="#{note.new}">Новая заметка</span>
         </a>
     </div>
     <section class="recall">
         <div>
             <div class="date">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#time}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#time}"/></svg>
                 <span id="study-date" th:text="#{home.study.today}">Сегодня</span>
             </div>
             <div id="first-note" th:hidden="${hasNotes}">
                 <h2 th:text="#{home.study.empty}"></h2>
                 <a class="btn warm" th:href="@{/notes/new}">
                     <span th:text="#{home.study.write}">Написать заметку</span>
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
                 </a>
             </div>
             <div id="due-cards" th:hidden="${!hasNotes}">
@@ -133,36 +133,36 @@
                 </h2>
                 <button type="button" class="btn warm" aria-controls="review-queue" aria-haspopup="dialog" hidden>
                     <span th:text="#{home.study.start}">Начать повторение</span>
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
                 </button>
             </div>
             <div id="review-complete" hidden>
                 <h2 th:text="#{home.study.done}"></h2>
                 <a class="btn warm" th:href="@{/notes/review/statistics}">
                     <span th:text="#{home.study.results}">Открыть статистику</span>
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
                 </a>
             </div>
         </div>
-        <img class="study-art" alt="" th:src="@{/study-cards.svg}">
+        <img class="study-art" alt="" th:src="@{/assets/images/study-cards.svg}">
     </section>
     <nav class="quick" th:aria-label="#{home.sections}">
         <a class="shortcut" th:href="@{/notes}">
-            <span class="stamp"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#notes}"/></svg></span>
+            <span class="stamp"><svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#notes}"/></svg></span>
             <strong th:text="#{note.list.title}">Мои заметки</strong>
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
             <span th:text="#{home.sections.notes}"></span>
         </a>
         <a class="shortcut" th:href="@{/notes/review}">
-            <span class="stamp gold"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg></span>
+            <span class="stamp gold"><svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#cards}"/></svg></span>
             <strong th:text="#{note.review.title}">Вопрос и ответ</strong>
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
             <span th:text="#{home.sections.review}"></span>
         </a>
         <a class="shortcut" th:href="@{/notes/review/statistics}">
-            <span class="stamp sky"><svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#stat}"/></svg></span>
+            <span class="stamp sky"><svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#stat}"/></svg></span>
             <strong th:text="#{note.statistics.title}">Статистика</strong>
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
             <span th:text="#{home.sections.statistics}"></span>
         </a>
     </nav>

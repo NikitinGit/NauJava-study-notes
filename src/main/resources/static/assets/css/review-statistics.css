@@ -9,7 +9,7 @@
     padding: 1.5rem 16rem 1.5rem 2.25rem;
     margin-top: 1.5rem;
     border-radius: 1.25rem;
-    background: var(--panel) url("review-results.svg") right 1.25rem center / 15rem auto no-repeat;
+    background: var(--panel) url("../images/review-results.svg") right 1.25rem center / 15rem auto no-repeat;
     color: #fffdf6;
     font-variant-numeric: tabular-nums;
 }

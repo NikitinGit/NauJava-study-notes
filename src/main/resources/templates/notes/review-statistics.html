@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="#{note.statistics.heading}">Статистика повторений</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
-    <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/assets/images/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/assets/css/home.css}">
     <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
-    <link rel="stylesheet" th:href="@{/pagination.css}">
-    <link rel="stylesheet" th:href="@{/review-statistics.css}">
-    <script type="module" th:src="@{/review-history.js}"></script>
+    <link rel="stylesheet" th:href="@{/assets/css/pagination.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/review-statistics.css}">
+    <script type="module" th:src="@{/assets/js/review-history.js}"></script>
 </head>
 <body>
 <header th:replace="~{fragments/navigation :: siteHeader}"></header>
@@ -23,21 +23,21 @@
         <dl>
             <div>
                 <dt>
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#cards}"/></svg>
                     <span th:text="#{note.statistics.total}">Всего ответов</span>
                 </dt>
                 <dd th:text="${statistics.totalAnswers}">0</dd>
             </div>
             <div>
                 <dt class="remembered">
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#check}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#check}"/></svg>
                     <span th:text="#{note.review.remembered}">Вспомнил</span>
                 </dt>
                 <dd th:text="${statistics.rememberedAnswers}">0</dd>
             </div>
             <div>
                 <dt class="forgotten">
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#repeat}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#repeat}"/></svg>
                     <span th:text="#{note.review.forgot}">Забыл</span>
                 </dt>
                 <dd th:text="${statistics.forgottenAnswers()}">0</dd>
@@ -50,7 +50,7 @@
             <p th:text="#{note.statistics.empty}"></p>
             <a class="btn outline" th:href="@{/notes/review}">
                 <span th:text="#{note.statistics.openCards}">Перейти к карточкам</span>
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
             </a>
         </div>
         <div class="history-list" th:if="${hasAnswers}">
@@ -67,7 +67,7 @@
                     <th scope="row">
                         <a th:href="@{/notes/review} + '#note-' + ${attempt.noteId}">
                             <span th:text="${attempt.title}"></span>
-                            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#next}"/></svg>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#next}"/></svg>
                         </a>
                     </th>
                     <td>
@@ -77,7 +77,7 @@
                     <td>
                         <span class="review-result" th:classappend="${attempt.remembered} ? 'remembered' : 'forgotten'">
                             <svg class="icon" aria-hidden="true">
-                                <use th:href="${attempt.remembered} ? @{/home-icons.svg#check} : @{/home-icons.svg#repeat}"/>
+                                <use th:href="${attempt.remembered} ? @{/assets/images/home-icons.svg#check} : @{/assets/images/home-icons.svg#repeat}"/>
                             </svg>
                             <span th:text="${attempt.remembered} ? #{note.review.remembered} : #{note.review.forgot}"></span>
                         </span>
@@ -88,12 +88,12 @@
             <nav class="pagination" th:if="${pageCount > 1}" th:aria-label="#{note.history.title}">
                 <span class="pagination-range" th:text="#{note.history.page(${page}, ${pageCount})}"></span>
                 <a th:if="${page > 1}" rel="prev" th:href="@{/notes/review/statistics#review-history(page=${page - 1})}">
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#left}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#left}"/></svg>
                     <span th:text="#{note.history.newer}">Новее</span>
                 </a>
                 <a th:if="${page < pageCount}" rel="next" th:href="@{/notes/review/statistics#review-history(page=${page + 1})}">
                     <span th:text="#{note.history.older}">Старее</span>
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#next}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#next}"/></svg>
                 </a>
             </nav>
         </div>

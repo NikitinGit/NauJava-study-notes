@@ -108,7 +108,7 @@
     border: 0;
     border-radius: 1.125rem;
     color: #fffdf6;
-    background: #15583f url("note-tags.svg") right 0.5rem top / auto 5.5rem no-repeat;
+    background: #15583f url("../images/note-tags.svg") right 0.5rem top / auto 5.5rem no-repeat;
 }
 
 .note-tags legend {

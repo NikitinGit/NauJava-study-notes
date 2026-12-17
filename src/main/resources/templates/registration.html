@@ -4,12 +4,12 @@
 <body>
 <main>
     <section class="registration-success" th:if="${registered == true}">
-        <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#check}"/></svg>
+        <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#check}"/></svg>
         <h1 th:text="#{registration.success}">Учётная запись создана</h1>
         <p th:text="#{registration.signInHint}"></p>
         <a class="btn primary" th:href="@{/login}">
             <span th:text="#{auth.signIn}">Войти</span>
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
         </a>
     </section>
     <section th:unless="${registered == true}">
@@ -38,7 +38,7 @@
             </div>
             <button class="btn primary" type="submit">
                 <span th:text="#{registration.submit}">Зарегистрироваться</span>
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#right}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#right}"/></svg>
             </button>
         </form>
         <p class="auth-switch">

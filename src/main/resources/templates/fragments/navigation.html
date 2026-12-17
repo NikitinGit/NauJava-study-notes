@@ -1,24 +1,24 @@
 <th:block xmlns:th="http://www.thymeleaf.org">
     <th:block th:fragment="studyStyles">
-        <link rel="stylesheet" th:href="@{/navigation.css}">
-        <link rel="stylesheet" th:href="@{/review-count.css}">
-        <link rel="stylesheet" th:href="@{/note-review.css}">
-        <link rel="stylesheet" th:href="@{/home-dashboard.css}">
+        <link rel="stylesheet" th:href="@{/assets/css/navigation.css}">
+        <link rel="stylesheet" th:href="@{/assets/css/review-count.css}">
+        <link rel="stylesheet" th:href="@{/assets/css/note-review.css}">
+        <link rel="stylesheet" th:href="@{/assets/css/home-dashboard.css}">
     </th:block>
 
     <header th:fragment="siteHeader" th:with="login=${#ctx.getExchange().getPrincipal()?.name}">
         <div class="wrap bar">
             <a th:fragment="brand" class="brand" th:href="@{/}" th:title="#{registration.back}">
-                <img th:src="@{/study-notes.svg}" alt="">
+                <img th:src="@{/assets/images/study-notes.svg}" alt="">
                 <span th:text="#{registration.home}">Учебные заметки</span>
             </a>
             <a th:if="${login == null}" class="btn outline" th:href="@{/login}">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#login}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#login}"/></svg>
                 <span th:text="#{auth.signIn}">Войти</span>
             </a>
             <div th:if="${login != null}" class="account">
                 <a th:if="${canViewMonitoring}" class="monitoring" th:href="@{/monitoring}" th:title="#{monitoring.title}">
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#monitoring}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#monitoring}"/></svg>
                     <span th:text="#{monitoring.title}">Мониторинг</span>
                 </a>
                 <th:block th:replace="~{fragments/review-count :: counter}"></th:block>
@@ -53,20 +53,20 @@
         </h1>
         <nav class="note-list-actions" th:aria-label="#{home.sections}">
             <a th:unless="${notesPage}" th:href="@{/notes}">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#notes}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#notes}"/></svg>
                 <span th:text="#{note.list.title}">Мои заметки</span>
             </a>
             <a th:unless="${reviewPage}" th:href="@{/notes/review}">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#cards}"/></svg>
                 <span th:text="#{note.review.title}">Вопрос и ответ</span>
             </a>
             <a th:unless="${statisticsPage}" th:href="@{/notes/review/statistics}">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#stat}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#stat}"/></svg>
                 <span th:text="#{note.statistics.title}">Статистика</span>
             </a>
         </nav>
         <a class="btn primary" th:href="@{/notes/new}">
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#plus}"/></svg>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#plus}"/></svg>
             <span th:text="#{note.new}">Новая заметка</span>
         </a>
     </div>

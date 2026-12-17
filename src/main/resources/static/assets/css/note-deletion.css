@@ -12,7 +12,7 @@ body {
 }
 
 .deletion-heading {
-    background: #15583f url("note-deletion.svg") right 0.75rem center / auto 8.75rem no-repeat;
+    background: #15583f url("../images/note-deletion.svg") right 0.75rem center / auto 8.75rem no-repeat;
     border-radius: 1.25rem 1.25rem 0 0;
     padding: 1.625rem 14rem 2.125rem var(--panel-padding);
     color: #fffdf6;

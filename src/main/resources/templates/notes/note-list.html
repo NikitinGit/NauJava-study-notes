@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="#{note.list.title}">Мои заметки</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
-    <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/assets/images/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/assets/css/home.css}">
     <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
-    <link rel="stylesheet" th:href="@{/note-list.css}">
-    <link rel="stylesheet" th:href="@{/pagination.css}">
-    <script type="module" th:src="@{/tag-filter.js}"></script>
+    <link rel="stylesheet" th:href="@{/assets/css/note-list.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/pagination.css}">
+    <script type="module" th:src="@{/assets/js/tag-filter.js}"></script>
 </head>
 <body>
 <header th:replace="~{fragments/navigation :: siteHeader}"></header>
@@ -18,7 +18,7 @@
     <section class="tag-filter" th:unless="${tagFilter.namesById.isEmpty()}" th:aria-label="#{note.filter.title}">
         <div class="tag-filter-controls">
             <label class="tag-search">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#search}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#search}"/></svg>
                 <input type="search" id="tag-search" autocomplete="off" hidden aria-controls="tag-options"
                        th:placeholder="#{note.filter.search}" th:aria-label="#{note.filter.search}">
             </label>
@@ -45,7 +45,7 @@
     <div class="empty-notes" th:if="${#lists.isEmpty(notes)}">
         <span class="stamp">
             <svg class="icon" aria-hidden="true">
-                <use th:href="${tagFilter.selectedIds.isEmpty()} ? @{/home-icons.svg#notes} : @{/home-icons.svg#tag}"/>
+                <use th:href="${tagFilter.selectedIds.isEmpty()} ? @{/assets/images/home-icons.svg#notes} : @{/assets/images/home-icons.svg#tag}"/>
             </svg>
         </span>
         <p th:text="${tagFilter.selectedIds.isEmpty()} ? #{note.list.empty} : #{note.filter.noNotes}"></p>
@@ -74,12 +74,12 @@
                     <a class="note-edit-link" th:title="#{note.edit}" th:aria-label="#{note.edit.label(${note.title})}"
                        th:href="@{/notes/{noteId}/edit(noteId=${note.id},page=${pagination.currentPage},
                                                       filterTagIds=${tagFilter.selectedIds})}">
-                        <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#edit}"/></svg>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#edit}"/></svg>
                     </a>
                     <a class="note-delete-link" th:title="#{note.delete}" th:aria-label="#{note.delete.label(${note.title})}"
                        th:href="@{/notes/{noteId}/delete(noteId=${note.id},page=${pagination.currentPage},
                                                         filterTagIds=${tagFilter.selectedIds})}">
-                        <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#delete}"/></svg>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#delete}"/></svg>
                     </a>
                 </td>
             </tr>

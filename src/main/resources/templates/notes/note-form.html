@@ -5,11 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${formTitle}">Новая заметка</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/study-notes.svg}">
-    <link rel="stylesheet" th:href="@{/home.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/assets/images/study-notes.svg}">
+    <link rel="stylesheet" th:href="@{/assets/css/home.css}">
     <th:block th:replace="~{fragments/navigation :: studyStyles}"></th:block>
-    <link rel="stylesheet" th:href="@{/note-form.css}">
-    <script type="module" th:src="@{/note-tags.js}"></script>
+    <link rel="stylesheet" th:href="@{/assets/css/note-form.css}">
+    <script type="module" th:src="@{/assets/js/note-tags.js}"></script>
 </head>
 <body>
 <header th:replace="~{fragments/navigation :: siteHeader}"></header>
@@ -17,7 +17,7 @@
     <div class="heading editor-heading">
         <h1 th:text="${formTitle}">Новая заметка</h1>
         <a th:href="${listUrl}">
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#left}"/></svg>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#left}"/></svg>
             <span th:text="#{note.list.title}">Мои заметки</span>
         </a>
     </div>
@@ -44,7 +44,7 @@
                 <input type="text" id="tag-name" name="newTagNames" autocomplete="off"
                        th:placeholder="#{note.tags.placeholder}" th:aria-label="#{note.tags.placeholder}">
                 <button type="button" id="add-tag" hidden th:aria-label="#{note.tags.add}" th:title="#{note.tags.add}">
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#plus}"/></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#plus}"/></svg>
                 </button>
             </div>
             <div class="tag-options">
@@ -60,7 +60,7 @@
             <p class="error" role="alert" th:if="${#fields.hasErrors('tagIds')}" th:text="#{note.tags.invalid}"></p>
         </fieldset>
         <aside class="card-hint">
-            <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#cards}"/></svg>
+            <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#cards}"/></svg>
             <div>
                 <h2 th:text="#{note.review.title}">Вопрос и ответ</h2>
                 <p th:text="#{note.form.reviewHint}"></p>
@@ -68,7 +68,7 @@
         </aside>
         <div class="note-actions">
             <button type="submit" class="btn primary">
-                <svg class="icon" aria-hidden="true"><use th:href="@{/home-icons.svg#check}"/></svg>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/assets/images/home-icons.svg#check}"/></svg>
                 <span th:text="#{note.save}">Сохранить</span>
             </button>
             <a class="btn outline" th:href="${listUrl}" th:text="#{note.cancel}">Отмена</a>

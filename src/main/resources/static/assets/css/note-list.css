@@ -19,7 +19,7 @@
 .tag-filter {
     padding: 1.5rem 1.75rem;
     padding-inline-end: clamp(13rem, 21vw, 16rem);
-    background: #15583f url("note-tags.svg") right 0.5rem center / auto 9.5rem no-repeat;
+    background: #15583f url("../images/note-tags.svg") right 0.5rem center / auto 9.5rem no-repeat;
     color: #fffdf6;
 }
 

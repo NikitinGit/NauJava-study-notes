@@ -1,7 +1,7 @@
 .review-hint {
     margin: 1.5rem 0;
     border-radius: 1.25rem;
-    background: #15583f url("review-cards.svg") right 1.25rem center / auto 7.625rem no-repeat;
+    background: #15583f url("../images/review-cards.svg") right 1.25rem center / auto 7.625rem no-repeat;
     color: #fffdf6;
     padding: 2rem 17rem 2rem 1.75rem;
 }
