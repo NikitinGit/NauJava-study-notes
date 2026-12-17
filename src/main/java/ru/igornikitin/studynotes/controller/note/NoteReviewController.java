@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import ru.igornikitin.studynotes.controller.SiteHeader;
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
 import ru.igornikitin.studynotes.service.note.NoteReviewService;
 
@@ -37,7 +38,9 @@ public class NoteReviewController {
 
     /** Показывает заголовок каждой заметки как вопрос, а её текст как раскрываемый ответ. */
     @GetMapping
-    public String showReview(@AuthenticationPrincipal StudyNotesUserDetails currentUser, Model model) {
+    public String showReview(@AuthenticationPrincipal StudyNotesUserDetails currentUser,
+                             HttpServletRequest request, Model model) {
+        SiteHeader.addMonitoringAccess(model, request);
         model.addAttribute("notes", noteReviewService.findNotesForReview(currentUser.getUserId()));
         return "notes/note-review";
     }

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import ru.igornikitin.studynotes.domain.user.UserRole;
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
 import ru.igornikitin.studynotes.service.note.NoteService;
 
@@ -26,7 +25,7 @@ public class HomeController {
         if (login != null) {
             model.addAttribute("login", login);
             model.addAttribute("hasNotes", currentUser != null && noteService.hasNotes(currentUser.getUserId()));
-            model.addAttribute("canViewMonitoring", request.isUserInRole(UserRole.ADMIN.name()));
+            SiteHeader.addMonitoringAccess(model, request);
         }
         return "home";
     }

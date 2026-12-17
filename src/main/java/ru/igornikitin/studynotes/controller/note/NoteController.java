@@ -2,6 +2,7 @@ package ru.igornikitin.studynotes.controller.note;
 
 import java.util.Set;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import ru.igornikitin.studynotes.controller.SiteHeader;
 import ru.igornikitin.studynotes.dto.note.NoteForm;
 import ru.igornikitin.studynotes.dto.note.NoteListPosition;
 import ru.igornikitin.studynotes.service.auth.StudyNotesUserDetails;
@@ -44,8 +46,8 @@ public class NoteController {
     @GetMapping
     public String listNotes(@AuthenticationPrincipal StudyNotesUserDetails currentUser,
                             @RequestParam(defaultValue = "") Set<Long> tagIds,
-                            @RequestParam(defaultValue = "1") int page, Model model,
-                            RedirectAttributes redirectAttributes) {
+                            @RequestParam(defaultValue = "1") int page, HttpServletRequest request,
+                            Model model, RedirectAttributes redirectAttributes) {
         Long ownerId = currentUser.getUserId();
         var tagFilter = tagService.getFilter(ownerId, tagIds);
         var notePage = noteService.findByOwnerAndTags(ownerId, tagIds, page);
@@ -58,6 +60,7 @@ public class NoteController {
             return "redirect:" + new NoteListPosition(targetPage, tagIds).listUrl();
         }
 
+        SiteHeader.addMonitoringAccess(model, request);
         model.addAttribute("tagFilter", tagFilter);
         model.addAttribute("notes", notePage.notes());
         model.addAttribute("pagination", pagination);
